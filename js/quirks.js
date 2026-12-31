@@ -1,0 +1,55 @@
+// Personal "bugs": one comic weakness per athlete. id | type | name | text | line when it fires
+const T = `
+tiger|rage|上頭模式|連丟分就暴走：力道變大，準度變差|「氣死我了啊啊！」
+rabbit|trip|鞋帶之神|跑太快會踩到自己的鞋帶|「哇啊──鞋帶！」
+bear|snack|蜂蜜雷達|聞到點心就走神|「有蜂蜜的味道……」
+lcat|peek|怕被拍到|看到鏡頭會僵住|「有、有人在拍？」
+fox|show|自戀定格|打出完美一球就停下來耍帥|「看到沒？再看一次。」
+magpie|peek|鏡子控|被亮晶晶的地板倒影吸走注意力|「這是誰，真好看。」
+deer|stuck|角卡網|到網前鹿角會卡在球網裡|「等等，我卡住了。」
+pango|fright|關鍵分發抖|賽末點會緊張到捲起來|「不、不要看我……」
+monkey|snack|香蕉緊急補給|比賽中突然開始剝香蕉|「先吃一口！」
+ele|sneeze|超級噴嚏|打噴嚏會把球吹歪|「哈……哈……啾──！」
+lion|show|等掌聲|得手後要等觀眾歡呼才肯動|「掌聲呢？」
+panda|snack|竹子時間|打到一半坐下來吃竹子|「喀滋喀滋……」
+redpanda|fright|被嚇到舉手|關鍵分會嚇得舉手投降|「我投降！啊不對！」
+wolf|peek|對月亮嚎叫|看到圓圓的燈就想嚎|「嗷嗚──」
+shiba|wrong|太興奮衝反|太想救球，結果衝錯方向|「我來！啊，是那邊！」
+cat|sleep|秒睡|站著站著就睡著|「呼嚕……」
+siam|show|整理儀容|完美一球後要整理領子|「失禮了，領子歪了。」
+cheetah|hot|三分鐘熱度|體力消耗特別快|「呼、呼……有水嗎……」
+cloud|peek|以為自己隱形|停住不動，以為沒人看得到|「你看不到我。」
+raccoon|snack|撿東西癖|看到地上有東西就要撿|「這個還能用耶。」
+otter|slip|地板太滑|跑一跑就滑出去|「咻──停不下來！」
+squirrel|snack|松果放哪了|忽然想起松果，開始找|「我的松果！」
+hamster|trip|腿太短|衝太快會滾成一顆球|「嗚嗚嗚嗚（滾動）」
+koala|sleep|一天睡二十小時|比賽中直接睡著|「Zzz……」
+kanga|show|對空揮拳|打爽了會對空氣連揮三拳|「左、右、左！」
+boar|slip|煞不住車|衝過頭停不下來|「煞車！煞車在哪！」
+buffalo|stuck|牛角勾網|水牛角勾到球網|「哞？」
+serow|peek|找高處|想找個高的地方站|「那邊的看台好像不錯。」
+sheep|sleep|數自己數到睡著|數羊數到自己睡著|「三十七隻……呼……」
+horse|show|撥瀏海|得手後必撥瀏海|「風太大了。」
+zebra|wrong|左右不分|左跟右常常搞錯|「左邊！……是另一個左邊！」
+giraffe|stuck|脖子勾網|網前彎腰會被網子勾住|「不好意思，我卡在上面。」
+rhino|stuck|犀角刺網|犀牛角插進網子拔不出來|「拔不出來！」
+hippo|sneeze|大哈欠|打哈欠的氣流把球帶歪|「啊──啊──」
+gorilla|rage|太入戲|連丟分就搥胸暴怒|「咚咚咚咚咚！」
+sloth|sleep|開機中|反應還沒載入完|「載……入……中……」
+polar|hot|怕熱|體育館太熱，體力掉得快|「冷氣可以再強一點嗎？」
+penguin|slip|腳太短會滑|轉彎時肚子著地滑行|「失禮了──」
+owl|sleep|白天沒精神|日行性比賽對夜貓子不友善|「現在是我的半夜……」
+eagle|peek|鎖定獵物|盯上觀眾席的飼料|「那是……薯條？」
+parrot|loud|魔音傳隊友|太吵，害隊友也摀耳朵|「我的我的我的我的！」
+rooster|loud|定時啼叫|突然啼叫，隊友嚇一跳|「咕咕咕──！」
+toucan|stuck|嘴太長|大嘴巴戳進球網|「嘴、嘴卡住了！」
+frog|peek|有蒼蠅|看到蒼蠅就伸舌頭|「蒼蠅！……沒了。」
+croc|sleep|裝木頭裝到睡著|假裝不動，結果真的睡著|「……（木頭）」
+turtle|fright|縮殼反射|關鍵分會忍不住縮進殼裡|「先躲一下。」
+shark|rage|聞到輸球味|連丟分就失控亂咬|「誰！誰的錯！」
+alpaca|show|自拍時間|打好球一定要自拍|「等等，這角度！」
+hedge|prick|把球刺破|接球時偶爾會把球刺到漏氣|「啊……對不起……」
+capy|sleep|太放鬆|放鬆過頭，直接入定|「都好……呼……」
+`;
+export const QUIRK = Object.fromEntries(T.trim().split('\n').map(l => { const [id, type, name, desc, say] = l.split('|'); return [id, { type, name, desc, say }]; }));
+export const COMMON = { cramp:['抽筋！','「腳、腳抽筋了！」'], twist:['扭到腳！','「嘶……扭到了……」'], bump:['撞在一起！','「我的！」「我的！」'], tired:['累趴','「呼……呼……」'] };

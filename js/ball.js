@@ -1,0 +1,26 @@
+// The match ball: an indoor ball of our own. Eighteen panels in three-panel faces, painted in the game's colours, with the beast crest on two faces.
+import * as THREE from 'three';
+const RED = [205, 40, 44], INK = [27, 33, 52], CREAM = [250, 245, 230], AMB = [255, 181, 46];
+function crest() { const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 96); x.fillStyle = '#000'; x.font = '900 66px "WDXL Lubrifont TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('獸', 190, 50); x.save(); x.translate(92, 18); x.scale(.52, .44); x.lineWidth = 15; x.lineCap = x.lineJoin = 'round'; x.stroke(new Path2D('M99 7Q62 30 15 32M57 28V68M7 68H107M57 68Q46 116 9 141M57 68Q68 116 105 141')); x.restore(); x.beginPath(); x.ellipse(48, 60, 17, 14, 0, 0, 7); for (const [a, b] of [[24, 40], [39, 27], [57, 27], [72, 40]]) { x.moveTo(a, b); x.ellipse(a, b, 8, 10, 0, 0, 7); } x.fill(); return x.getImageData(0, 0, 256, 96).data; }
+export function ballMaps(W = 1024) {
+  const H = W / 2, mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }, C = mk(), B = mk(), cx = C.getContext('2d'), bx = B.getContext('2d'), I = cx.createImageData(W, H), J = bx.createImageData(W, H), L = crest(), ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+  for (let j = 0; j < H; j++) { const th = (j + .5) / H * Math.PI, st = Math.sin(th), y = Math.cos(th); for (let i = 0; i < W; i++) {
+    const ph = (i + .5) / W * 2 * Math.PI, x = -Math.cos(ph) * st, z = Math.sin(ph) * st, ax = Math.abs(x), ay = Math.abs(y), az = Math.abs(z); let u, v, f, m; // u runs across the three strips, v along them
+    if (ax >= ay && ax >= az) { m = ax; u = z / m; v = y / m * Math.sign(x); f = 0; } else if (ay >= az) { m = ay; u = x / m; v = z / m * Math.sign(y); f = 1; } else { m = az; u = y / m; v = x / m * Math.sign(z); f = 2; }
+    const q = Math.atan(u) / (Math.PI / 4), w = Math.atan(v) / (Math.PI / 4), k = .36 - .07 * w * w, mid = Math.abs(q) < k; // the middle strip is wider at the waist
+    let c = mid ? CREAM : f === 0 ? RED : f === 1 ? INK : q > 0 ? RED : INK; if (!mid && Math.abs(Math.abs(q) - k - .1) < .022) c = f === 1 ? AMB : CREAM;
+    const d = Math.min(Math.abs(Math.abs(q) - k), 1 - Math.max(Math.abs(q), Math.abs(w))) , seam = 1 - ss(.008, .034, d); let ink = 0; if (mid && f === 2) { const tx = (w / .62 * .5 + .5) * 256 | 0, ty = (.5 - q / .5 * .5) * 96 | 0; if (tx >= 0 && tx < 256 && ty >= 0 && ty < 96) ink = 1 - L[(ty * 256 + tx) * 4] / 255; }
+    const g = 1 - seam * .5 - Math.random() * .035, o = (j * W + i) * 4; for (let n = 0; n < 3; n++) I.data[o + n] = (c[n] * (1 - ink) + RED[n] * ink) * g; I.data[o + 3] = 255;
+    const dim = .5 + .5 * Math.sin(q * 78) * Math.sin(w * 78), h = 255 * (.72 - seam * .72 + dim * .16 * (1 - seam)); J.data[o] = J.data[o + 1] = J.data[o + 2] = h; J.data[o + 3] = 255; } }
+  cx.putImageData(I, 0, 0); bx.putImageData(J, 0, 0); const map = new THREE.CanvasTexture(C), bump = new THREE.CanvasTexture(B); map.colorSpace = THREE.SRGBColorSpace; for (const t of [map, bump]) { t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; } return { map, bump }; }
+
+// What a volleyball does after it hits the floor. Only for show: the point is already over. State lives in o: x y z vx vy vz.
+const R = .15, WX = 16.5, WF = -9.3, WN = 8.9;
+// v: velocity on impact
+export function kick(b, v) { if (!b.v || b.kind === 'held') return { vx:(Math.random() - .5) * .8, vy:0, vz:(Math.random() - .5) * .6, n:0, sq:0 }; const h = [v[0], v[2]], vy = Math.abs(v[1]), nail = b.rt === 'nail', hard = b.kind === 'spike' && !b.tip, up = Math.min(9.2, Math.max(2.1, vy * (hard ? .5 : .74)) + (hard ? .8 + (b.pow ?? .5) * 1.8 : 0) + (nail ? 1.6 : 0)), k = hard ? .3 : .5; return { vx:h[0] * k, vy:up, vz:h[1] * k + (Math.random() - .5) * .7, n:0, sq:1 }; }
+// men: [{ x, z, h }] anybody standing in the way
+export function bounce(q, o, dt, on, men = []) { o.vy -= 9.8 * dt; const x0 = q.x; q.x += o.vx * dt; q.y += o.vy * dt; q.z += o.vz * dt; o.sq = Math.max(0, (o.sq ?? 0) - dt * 9);
+  if (x0 * q.x < 0 && Math.abs(q.z) < 4.7 && q.y < 2.55 && q.y > 1.3) { q.x = x0; o.vx *= -.12; o.vz *= .5; on?.('net'); }
+  for (const m of men) { const dx = q.x - m.x, dz = q.z - m.z, d = Math.hypot(dx, dz) || .01; if (d > .42 || q.y > m.h) continue; const nx = dx / d, nz = dz / d, vn = o.vx * nx + o.vz * nz; if (vn >= -.2) continue; o.vx = (o.vx - 1.45 * vn * nx) * .75; o.vz = (o.vz - 1.45 * vn * nz) * .75; o.vy *= .8; on?.('body', Math.min(1, -vn / 9), m); }
+  if (Math.abs(q.x) > WX) { q.x = Math.sign(q.x) * WX; if (Math.abs(o.vx) > 1) on?.('wall', Math.abs(o.vx) / 10); o.vx *= -.55; } if (q.z < WF || q.z > WN) { q.z = q.z < WF ? WF : WN; if (Math.abs(o.vz) > 1) on?.('wall', Math.abs(o.vz) / 10); o.vz *= -.55; }
+  if (q.y < R) { q.y = R; const v = -o.vy; if (v > .75) { o.vy = v * .74; o.vx *= .84; o.vz *= .84; o.n++; o.sq = Math.min(1, v / 7); on?.('floor', Math.min(1, v / 8)); } else { o.vy = 0; const f = Math.exp(-dt * .7); o.vx *= f; o.vz *= f; } } }
