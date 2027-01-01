@@ -6,6 +6,10 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+// Everything behind the far side line (people, windows, equipment) is a step darker and greyer, so that the players stand out.
+// Done once in the fog chunk every material shares; the world z comes back from view space.
+const FC = THREE.ShaderChunk; FC.fog_pars_vertex += '\n#ifdef USE_FOG\n varying vec2 vFar;\n#endif'; FC.fog_vertex += '\n#ifdef USE_FOG\n { vec3 q = mvPosition.xyz - viewMatrix[3].xyz; vFar = vec2(dot(viewMatrix[2].xyz, q), dot(viewMatrix[1].xyz, q)); }\n#endif';
+FC.fog_pars_fragment += '\n#ifdef USE_FOG\n varying vec2 vFar;\n#endif'; FC.fog_fragment += `\n#ifdef USE_FOG\n { float k = smoothstep(-5.15, -5.95, vFar.x), l = dot(gl_FragColor.rgb, vec3(.3, .59, .11)); vec3 d = mix(gl_FragColor.rgb, vec3(l) * vec3(.93, .98, 1.1), .5);\n #ifdef TONE_MAPPING\n d *= .67;\n #else\n d *= .5;\n #endif\n gl_FragColor.rgb = mix(gl_FragColor.rgb, d, k); }\n#endif`;
 export const QUALITY = {
   high: { px:2, shadow:4096, shells:10, mirror:1024, bloom:true, msaa:4 },
   mid:  { px:1.25, shadow:2048, shells:6, mirror:512, bloom:true, msaa:2 },

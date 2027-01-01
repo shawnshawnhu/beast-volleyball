@@ -127,11 +127,11 @@ input{font:700 20px/1.2 inherit;font-family:inherit;color:var(--ink);background:
   <p class="mut">動物叫聲、鼓譟和掌聲剪自 Freesound 的 CC0 錄音（經 FSD50K 資料集整理）。</p>
   <p><button class="btn" data-home>完成</button></p></div></section>
 <section class="screen sheet" data-s="online" hidden><div class="box"><button class="xx" data-home aria-label="關閉">✕</button><h2>連線對戰</h2><p id="onmsg" class="mut"></p>
-  <div id="onform"><div class="row"><label>你的名字<input id="nick" maxlength="10" autocomplete="off"></label></div>
-  <h3>開房間</h3><div id="mks"><button class="btn pri" id="mkp"><b>組隊房</b><span>一人控制一隻，2～6 人</span></button><button class="btn" id="mk"><b>單挑房</b><span>一人帶一隊，2 人</span></button></div>
-  <h3>加入房間</h3><div id="rooms"></div><div class="row"><label>房號<input id="jc" inputmode="numeric" maxlength="4" autocomplete="off"></label><button class="btn" id="jn">加入</button></div></div>
+  <div id="onform"><label class="nk">你的名字<input id="nick" maxlength="10" autocomplete="off"></label>
+  <div class="onh"><h3>開房間</h3><div id="mks"><button class="btn pri" id="mkp"><b>組隊房</b><span>一人控制一隻，2～6 人</span></button><button class="btn" id="mk"><b>單挑房</b><span>一人帶一隊，2 人</span></button></div></div>
+  <div class="onj"><h3>加入房間</h3><div class="jr"><input id="jc" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="輸入房號" aria-label="房號"><button class="btn" id="jn">加入</button></div><div id="rooms"></div></div></div>
   <div id="wait" hidden><p>房號</p><div id="code">0000</div><p class="mut" id="waittip">把邀請傳給朋友，他打開連結、選「連線對戰」，輸入房號就能開打。兩邊都要登入 Claude。傳完回到這一頁等他。</p><textarea id="invt" readonly rows="3" hidden></textarea><button class="btn pri" id="inv">複製邀請</button> <button class="btn" id="cancel">取消</button></div>
-  <p style="margin-top:18px"><button class="btn" data-home>回首頁</button></p></div></section>
+  </div></section>
 
 <style>
 #select{display:grid;grid-template:minmax(0,1fr) auto/minmax(228px,1fr) minmax(0,660px) minmax(228px,1fr);gap:0 14px;padding:10px 16px 12px;pointer-events:none}
@@ -503,6 +503,14 @@ body:not(.small) #who{top:calc(170px + var(--st))}
 .small #party h2,.small #ppick h2{font-size:22px;padding-block:5px 7px}.small #party .box,.small #ppick .box{gap:5px;padding-bottom:8px}.small .pst{min-height:42px;grid-template-columns:40px minmax(0,1fr) auto}.small .pst .pf{width:40px}.small .pst b{font-size:14px}.small .pst span,.small .pst em{font-size:12px}.small #pseat h3{font-size:15px;padding:2px 12px}.small #popt .seg button{min-height:40px;padding:3px 10px;font-size:14px}.small .pft .btn{font-size:17px;padding:8px 14px}.small .pft p{font-size:13px}.small .pac .pf{aspect-ratio:2}.small .pac b{font-size:14px}.small .pac span{font-size:11px}.small #mks .btn{padding:8px 12px}.small #mks span{font-size:12.5px}.small .pth .btn{font-size:15px;padding:6px 12px}.small #pcode{font-size:18px}
 .pac .pf{width:min(100%,92px);aspect-ratio:1!important;background-size:1000% 500%;background-position:var(--x) var(--y)}.small .pac .pf{width:74px}.small #ppg{gap:5px}.small #ppd{display:none}
 #netw{bottom:calc(46px + var(--sb))}
+#onform{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;align-items:start}#onform .nk{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-weight:900}#onform .nk input{flex:1;max-width:320px;margin:0}#onform h3{margin-top:4px}.onj{border-inline-start:4px solid var(--ink);padding-inline-start:26px;min-height:100%}#mks{display:grid;gap:12px}.jr{display:grid;gap:10px}.jr input{width:100%;margin:0;font-size:28px;font-weight:900;text-align:center;letter-spacing:.14em}.jr input::placeholder{font-size:18px;letter-spacing:0;color:#5b6474}.jr .btn{margin:0;width:100%}.invd .onh{display:none}.invd .onj{grid-column:1/-1;border:0;padding:0}.invd #rooms{display:none}
+@media (max-width:700px) and (orientation:portrait){#onform{grid-template-columns:1fr}.onj{border:0;padding:0}}
+.small [data-s=online] .box{padding-bottom:10px}.small #onform{gap:6px 20px}.small .onj{padding-inline-start:20px}.small #onform h3{font-size:19px;margin-block:2px 7px}.small #mks{gap:9px}.small .jr{gap:8px}.small .jr input{font-size:24px;padding-block:6px}.small #onform .nk input{padding-block:6px}.small #rooms{margin-top:6px}
+.hf{width:52px;height:52px;opacity:.6;border-bottom-width:4px;transition:opacity .15s,transform .15s;transform-origin:50% 0}.hf.on{opacity:1;transform:scale(1.14);z-index:1}.small .hf{width:44px;height:44px}.fs{gap:5px}.fs.six .hf{width:36px;height:38px}.small .fs.six .hf{width:28px;height:30px}
+.touch #sv:not(.open) .sc:not(.on){display:none}.touch #sv:not(.open) .sc.on{width:auto;padding-inline:14px;white-space:nowrap;display:flex;align-items:center;gap:8px}.touch #sv:not(.open) .sc.on em{float:none}.touch #sv:not(.open) .sc.on .sb{display:none}.touch #sv:not(.open) .sc.on::after{content:"換發球 ▾";font-size:13px;font-weight:900;color:var(--ink);border-inline-start:2px solid currentColor;padding-inline-start:8px}
+@media (orientation:landscape){.touch #sv{left:50%;top:calc(92px + var(--st));bottom:auto}.touch:not(.small) #sv{top:calc(122px + var(--st))}.touch #mm{left:calc(176px + var(--sl));right:auto;transform:none;bottom:calc(10px + var(--sb));top:auto}.touch.small #mmc{width:88px;height:88px}.touch.small #mm{padding:1px 4px 4px;background:rgba(8,13,26,.82)}}
+#hud:has(#sv.open:not([hidden])) .fs{opacity:0}.small #hud:has(#sv:not([hidden])) .pop{top:45%}
+.touch #stick{background:rgba(8,13,26,.34)}
 </style>
 <section class="screen" id="vs" data-s="vs" hidden><div id="vsbox"></div><div id="vsm">VS</div></section>
 <section class="screen sheet" id="party" data-s="party" hidden><div class="box"><button class="xx" id="pleave" aria-label="離開房間">✕</button><h2>組隊房 <small id="pnum"></small></h2>

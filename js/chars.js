@@ -59,8 +59,8 @@ const RIM = { value: new THREE.Color('#bcd8ff') };
 function rimPatch(sh, strength = .5) {
   sh.uniforms.uRim = RIM; sh.uniforms.uRimS = { value: strength };
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRim; uniform float uRimS;')
-    .replace('#include <opaque_fragment>', `float rimF = pow(1. - saturate(dot(normalize(vViewPosition), normal)), 3.);
-      outgoingLight += uRim * rimF * uRimS * (.35 + .65 * saturate(normal.y * .5 + .6)) * (diffuseColor.rgb * .7 + .3);\n#include <opaque_fragment>`);
+    .replace('#include <opaque_fragment>', `float rimF = pow(1. - saturate(dot(normalize(vViewPosition), normal)), 2.5);
+      outgoingLight += uRim * rimF * uRimS * 1.5 * (.35 + .65 * saturate(normal.y * .5 + .6)) * (diffuseColor.rgb * .7 + .3);\n#include <opaque_fragment>`);
 }
 // Sleeves and tapes are painted on in bind space (arms lie along x there) and the fur under them is trimmed away.
 const GEAR_F = `uniform vec4 uArm, uG1, uG2; uniform vec3 uGC, uGK; uniform vec4 uLg; uniform float uHs;
