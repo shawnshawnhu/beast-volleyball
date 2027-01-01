@@ -214,7 +214,7 @@ if (b.c2 && u > b.c2.u) { const w = u - b.c2.u, q = b.c2; out.x = q.p[0] + q.v[0
     this.freeze = this.show(p.id); this.on('skill', { team:t, player:p, free }); if (!remote) this.emit('skill', { t, i:p.i, f:free ? 1 : 0 });
     if (x.steal) { const g = this.gauge[o] * x.steal; this.gauge[o] -= g; this.gauge[t] = Math.min(100, this.gauge[t] + g * .6); } if (x.charge) this.gauge[t] = Math.min(100, this.gauge[t] + x.charge); if (x.haste) for (const q of this.P[t]) q.haste = 6 * x.haste;
     if (sk.phase !== 'spike' && sk.phase !== 'serve' && x.stun) for (const q of this.P[o]) q.stun = Math.max(q.stun, 2.6 * x.stun); if (sk.phase === 'serve' && x.stun) for (const q of this.P[o]) q.stun = 2.4;
-    if (x.slow) this.slow[t] = 2.6 * x.slow; if (x.wall) this.wall[t] = { until:this.t + 14, el:p.def.el, col:p.def.col }; if (sk.phase === 'any' && !free) setTimeout0(() => { if (this.fx[t] === f) this.fx[t] = {}; }); if (sk.phase === 'block' && !x.wall) f.until = this.t + 10;
+    if (x.slow) this.slow[t] = 2.6 * x.slow; if (x.wall) this.wall[t] = { until:this.t + 14, el:p.def.el, col:p.def.col }; if (sk.phase === 'any' && !free && !(this.state === 'play' && this.act === 'spike' && this.ball.toTeam === t)) /* used on a spike it stays on the ball, like everybody else's */ setTimeout0(() => { if (this.fx[t] === f) this.fx[t] = {}; }); if (sk.phase === 'block' && !x.wall) f.until = this.t + 10;
     return true;
   }
   useCombo(t, remote, free, ci) {
