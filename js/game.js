@@ -1,7 +1,7 @@
 // Screens, input, camera and match presentation.
 import * as THREE from 'three';
 import { Stage, QUALITY } from './stage.js';
-import { Opening, OP_CAST, OP_ART, OP_BAR } from './op.js';
+import { Opening, OP_CAST, OP_BAR } from './op.js';
 import { Gym, COURT } from './gym.js';
 import { ROSTER, byId, STAT_NAMES, PHASE_NAMES } from './roster.js';
 import { PERSONA } from './persona.js';
@@ -389,9 +389,9 @@ function goTitle() { pvEnd(); freeWant = false; drillOn = false; if (tut) tutSto
 // ================= opening film =================
 let film = null; const filmPool = new Map();
 const joining = () => window.JV_STANDALONE && /\d/.test(Q.get('room') ?? ''), filmOn = () => opt.op && !REDUCED && !joining() && (!Q.has('fast') || Q.has('op'));
-async function filmLoad() { for (const id of OP_ART) new Image().src = `art/${id}.webp`; await loadModels(OP_CAST); }
+async function filmLoad() { await loadModels(OP_CAST); }
 async function filmPlay() { // the page is already warm; if the animals are slow to arrive, go straight to the title
-  const ready = await Promise.race([filmLoad().then(() => 1, () => 0), new Promise(r => setTimeout(() => r(0), 6000))]); if (!ready) { filmOnce = false; holdMusic(false); return goTitle(); } readyVoice(...OP_CAST, ...OP_ART); dropCast(); studioView(false); setHeat(1);
+  const ready = await Promise.race([filmLoad().then(() => 1, () => 0), new Promise(r => setTimeout(() => r(0), 6000))]); if (!ready) { filmOnce = false; holdMusic(false); return goTitle(); } readyVoice(...OP_CAST); dropCast(); studioView(false); setHeat(1);
   const f = new Opening({ stage, gym, fx, snd, root:$('#op'), pool:filmPool, shake:v => { shake = Math.max(shake, v); } }); await f.warm();
   const clock = Q.has('manual') ? null : await Promise.race([filmMusic('title', OP_BAR), new Promise(r => setTimeout(() => r(null), 2500))]); if (!clock) holdMusic(false); show('film'); $('#load').classList.remove('rdy'); $('#op').hidden = false;
   film = f; film.clock = clock; $('#op').onpointerdown = e => { e.preventDefault(); if (film?.t > .25) filmEnd(); };
