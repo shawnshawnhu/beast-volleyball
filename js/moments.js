@@ -52,6 +52,54 @@ export function final(E, d, done) {
     } });
 }
 
+// ---------------- match point: the lights go down, and there is only the one with the ball
+export function matchPoint(E, t, done) {
+  const { snd:S, drama:D, fx } = E, m = E.match, all = E.ath.flat(), srv = E.ath[m.serving][m.server], sg = m.serving ? 1 : -1, p = srv.p, at = once(), T1 = .95, dur = 1.95, blue = m.serving === 1, tl = tall(srv);
+  D.warm(blue ? 'eyeB' : 'eyeR'); D.tagFx(fx); D.tag(srv.root); all.forEach(a => { a.cs = { x:a.p.x, y:0, z:a.p.z, ry:a.p.team ? -1.57 : 1.57, snap:1, pose:a === srv ? 'serveH' : 'ready', mood:'grit', look:V(0, 1.6, 0), lookW:.5 }; });
+  E.start({ dur, cls:'mpt t' + t, title:[el('small', '', `${m.score[0]}：${m.score[1]}`), el('b', '', '賽末點'), el('span', '', `${srv.def.name}發球`)], done() { D.off(); bar(0); fx.ball.visible = true; E.clear(); done(); },
+    step(t0, dt) {
+      if (t0 < T1) { const k = t0 / T1; at('a', t0, 0, () => { bar(10); E.dim(.55); S.clunk(); }); at('b', t0, .3, () => { E.dim(1); S.clunk(); S.beat(1); }); at('c', t0, .86, () => S.beat(.8));
+        const h = srv.handPos('L', V(0, 0, 0)); fx.ballAt({ x:h.x - sg * .06, y:h.y + .17, z:h.z }, dt, { trail:0 }); const zm = cl(tl / 1.75, .75, 1.6); E.cam({ x:p.x + sg * zm * mix(2.5, 1.8, out3(k)), y:mix(.75, 1.0, k) * zm, z:p.z + zm * mix(1.9, 1.35, out3(k)), tx:p.x - sg * 3.2, ty:1.35, tz:p.z * .55, f:E.wide(44), blur:0, roll:mix(.05, .01, k) });
+      } else { const k = seg(t0, T1, dur); at('e', t0, T1, () => { D.show(blue ? 'eyeB' : 'eyeR', blue ? -1 : 1); D.light(1.05); bar(30); all.forEach(a => { a.cs.hide = a !== srv; }); Object.assign(srv.cs, { x:0, z:0, ry:0, pose:'ready', rate:.01, look:null }); srv.snap('ready'); srv.root.position.set(0, 0, 0); srv.root.rotation.y = 0; srv.mood = 'grit'; srv.blink = 9; srv.update(.05, {}); srv.root.updateMatrixWorld(true); this.h = headOf(srv, V(0, 0, 0)); S.beat(1.1); flash('w'); }); at('f', t0, T1 + .56, () => S.beat(.8));
+        fx.ball.visible = false; const h = this.h, R = srv.M.R, d = blue ? -1 : 1, px = h.x + d * R * mix(-.2, .14, k); E.cam({ x:px, y:h.y - R * .1, z:h.z + mix(6.2, 5.2, ez(k)), tx:px, ty:h.y - R * .1, tz:h.z, f:2 * Math.atan(R * 1.05 / 6.2) * 57.3, blur:0, roll:d * .03 }); }
+    } });
+}
+
+// ---------------- half a second of stopped time for a great block or a great save. The match itself stands still, so nobody loses a beat
+export class Clutch {
+  constructor(E, { a, kind, v, team, ult }) {
+    Object.assign(this, { E, a, kind, team, t:0, dur:.56, v:v.clone(), at:once() }); const D = E.drama, sg = team ? 1 : -1, blue = team === 1, blk = kind === 'block'; this.keep = { pos:a.root.position.clone(), ry:a.root.rotation.y, run:a.run }; D.tagFx(E.fx); D.tag(a.root); D.show(blk ? (blue ? 'hitD' : 'hitC') : blue ? 'hitD' : 'hitB'); D.light(1.25); for (const q of E.ath.flat()) if (q !== a) { q.was = q.root.visible; q.root.visible = false; }
+    if (blk) { a.root.rotation.y = -sg * 1.57; a.snap('block'); } else { a.root.rotation.y = Math.atan2(v.x - a.root.position.x || -sg * .01, v.z - a.root.position.z); a.snap('dive'); } a.run = 0; a.mood = 'shout'; a.blink = 9; a.update(.05, { air:blk }); a.root.updateMatrixWorld(true);
+    const l = a.handPos('L', V(0, 0, 0)), r = a.handPos('R', V(0, 0, 0)), m = l.lerp(r, .5), h = headOf(a, V(0, 0, 0)), ry = a.root.rotation.y, F = V(Math.sin(ry), 0, Math.cos(ry)), zm = cl(tall(a) / 1.75, .74, 1.32); this.zm = zm; this.F = F;
+    if (blk) { this.P = m.add(V(-sg * .22, .08, 0)); this.P.y = Math.max(this.P.y, h.y + a.M.R * a.per.scale + .1); this.C = V(h.x - sg * .1, h.y - .1 * zm, h.z); } else { this.P = m.addScaledVector(F, .24); this.P.y = Math.max(.2, m.y + .06); this.C = h.clone().lerp(this.P, .5); this.C.y = Math.max(.4 * zm, this.C.y); }
+    D.shards(this.P, blue ? [PAPER, INK, '#9fc0ff'] : blk ? [PAPER, INK, GOLD] : [RED, INK, GOLD]); E.fx.shock(this.P, '#fff', 2.2, false, .5); E.snd.boom(); E.snd.slap(); E.snd.voice(a.id, 1); E.shake(.8);
+    const e = document.getElementById('clt'); e.replaceChildren(el('b', '', blk ? '蓋下去！' : '救起！'), el('span', '', a.def.name + (ult ? blk ? '　攔下必殺' : '　接住必殺' : ''))); e.className = ''; void e.offsetWidth; e.className = 'on t' + team; document.body.classList.add('clt');
+  }
+  tick(dt) { const { E, a, F, C, P, zm } = this, blk = this.kind === 'block', zs = this.team ? 1 : -1; this.t += dt; const k = cl(this.t / this.dur, 0, 1), e = out3(k); if (k >= 1) return false; E.drama.splinter(k); a.update(Math.min(dt, .05) * .05, { air:blk, look:E.stage.cam.position, lookW:blk ? .8 : 0 });
+    // round from the side to the front of wherever the athlete is facing
+    const an = Math.atan2(F.z, F.x) + (blk ? -zs * mix(1.15, .5, e) : -zs * mix(1.1, .42, e)), r = zm * (blk ? mix(3.1, 2.55, e) : mix(3.0, 2.5, e)), y = blk ? C.y - mix(.9, .55, e) * zm : mix(.2, .42, e); E.fx.ballAt({ x:P.x, y:P.y, z:P.z }, dt, { trail:0 }); E.fx.ball.rotation.z -= dt * 2;
+    const o = (E.stage.w / E.stage.h < 1 ? 0 : .42) * zm * zs; E.cam({ x:C.x + Math.cos(an) * r - Math.sin(an) * o, y:Math.max(.14, y), z:C.z + Math.sin(an) * r + Math.cos(an) * o, tx:C.x - Math.sin(an) * o, ty:C.y, tz:C.z + Math.cos(an) * o, f:E.wide(40), blur:0, roll:zs * mix(.14, -.03, e) }); return true; }
+  end() { const { E, a, keep } = this; E.drama.off(); for (const q of E.ath.flat()) if (q !== a) q.root.visible = q.was ?? true; a.root.position.copy(keep.pos); a.root.rotation.y = keep.ry; a.run = keep.run; a.mood = null; document.body.classList.remove('clt'); document.getElementById('clt').className = ''; E.fx.hist.length = 0; }
+}
+
+// ---------------- a move for two: the picture is cut in half, one on each side, and the halves close on the ball
+export class Pair {
+  constructor(E, { p, mate, team, dur }) {
+    const D = E.drama, A = E.ath.flat(), a = A.find(q => q.p === mate), b = A.find(q => q.p === p); Object.assign(this, { E, a, b, team, t:0, k:dur / 2.7, at:once() }); D.warm('pair' + team, team ? 'hitD' : 'hitC'); D.tagFx(E.fx); D.tag(a.root, b.root); this.keep = [a, b].map(q => [q, q.root.position.clone(), q.root.rotation.y]); for (const q of A) if (q !== a && q !== b) q.root.visible = false; D.show('pair' + team); D.light(1.2); for (const q of [...E.fx.blob, ...E.fx.feet]) q.visible = false;
+    this.set(a, a.stance, 'grin'); this.set(b, 'power', 'grit'); [a, b].forEach(q => { q.blink = 9; q.run = 0; });
+  }
+  set(q, pose, mood) { q.snap(pose); q.mood = mood; }
+  tick(dt) { const { E, a, b, team } = this, D = E.drama, S = E.snd, fx = E.fx; this.t += dt; const t = this.t / this.k, T1 = .95, T2 = 1.5, ha = tall(a), hb = tall(b), z = Math.max(ha, hb); let ball = null, rate = 1;
+    if (t < T1) { // each in a half of their own, heads level whatever their size
+      this.at('a', t, 0, () => { S.slap(); S.voice(a.id, .9); E.shake(.4); }); this.at('b', t, .26, () => { S.slap(); S.boom(); S.voice(b.id, .9); E.shake(.6); }); const ka = out3(seg(t, 0, .2)), kb = out3(seg(t, .26, .46)), hx = E.stage.w / E.stage.h < 1 ? .46 : .98, top = 1.62;
+      a.root.position.set(-hx - 2.6 * (1 - ka), top - ha * .9, 0); b.root.position.set(hx + 2.6 * (1 - kb), top - hb * .9, 0); a.root.rotation.y = .5; b.root.rotation.y = -.5; E.cam({ x:0, y:1.12, z:3.5 - t * .22, tx:0, ty:1.16, tz:0, f:E.wide(36), blur:0, roll:0 }); rate = .5;
+    } else if (t < T2) { const k = seg(t, T1, T2); this.at('j', t, T1, () => { this.set(a, 'setGo', 'shout'); this.set(b, 'windup', 'shout'); S.jump(); S.set(); flash('w'); }); // up together
+      a.root.position.set(mix(-1.25, -.72, k), .12 * out3(k), .1); b.root.position.set(mix(1.5, .74, k), out3(k) * .95, 0); a.root.rotation.y = .75; b.root.rotation.y = -.15; const y0 = ha + .15, yc = .95 + hb * .98 + .08; ball = [mix(-.6, .2, k), mix(y0, yc, out3(k)), .2]; E.cam({ x:0, y:mix(.5, .8, k), z:mix(4.6, 3.9, k) + Math.max(0, z - 1.9) * 1.6, tx:0, ty:mix(1.3, 1.95, k) + Math.max(0, z - 1.9) * .4, tz:0, f:E.wide(42), blur:0, roll:mix(.06, -.04, k) });
+    } else { const k = seg(t, T2, 2.7), e = out3(k), yc = .95 + hb * .98 + .08; this.at('h', t, T2, () => { D.show(team ? 'hitD' : 'hitC'); D.shards(V(.2, yc, .2), team ? [PAPER, INK, '#9fc0ff'] : [PAPER, INK, GOLD]); this.set(b, 'swing', 'shout'); b.root.rotation.y = -.35; a.root.position.y = Math.max(.42, (hb - ha) * .55); flash('w'); fx.shock(V(.2, yc, .2), '#fff', 2.8, false, .7); S.boom(); S.hit(1); E.shake(1); }); D.splinter(k); rate = .05; ball = [.2, yc, .2]; const an = mix(-.62, .34, ez(k)), r = mix(5.0, 4.45, e) + Math.max(0, z - 1.9) * 1.6; E.cam({ x:Math.sin(an) * r, y:mix(.75, 1.25, k), z:Math.cos(an) * r, tx:0, ty:1.66 + Math.max(0, z - 1.9) * .4, tz:0, f:E.wide(44), blur:0, roll:mix(.1, -.05, k) }); }
+    if (ball) { fx.ballAt({ x:ball[0], y:ball[1], z:ball[2] }, dt, { trail:0 }); fx.ball.rotation.z -= dt * 12 * rate; } else fx.ball.visible = false; for (const q of [a, b]) q.update(Math.min(dt, .05) * rate, { air:q.root.position.y > .3, look:q === b && t > T1 ? null : E.stage.cam.position, lookW:.7 }); }
+  end() { this.E.drama.off(); for (const q of this.E.ath.flat()) q.root.visible = true; for (const [q, pos, ry] of this.keep) { q.root.position.copy(pos); q.root.rotation.y = ry; q.mood = null; } this.E.fx.ball.visible = true; this.E.fx.hist.length = 0; }
+}
+
 // ---------------- after: the best player comes out of the light; the beaten get an empty hall and one ball that stops rolling
 export class After {
   constructor(E, t, lost, mv) {

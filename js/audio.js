@@ -9,6 +9,7 @@ export const S = new Proxy({
   hit(p = .5) { const t = A.currentTime; osc('sine', 190 - p * 60, t, .12 + p * .08, .5 + p * .5, { to:58 }); noise(t, .05 + p * .05, .5 + p * .5, 1500 + p * 900, .8); if (p > .6) { osc('triangle', 95, t, .3, .7, { to:38 }); noise(t, .22, .4, 3800, .6, 'highpass'); } },
   set() { const t = A.currentTime; osc('sine', 420, t, .07, .25, { to:260 }); noise(t, .04, .22, 2600, 1.4); },
   floor() { const t = A.currentTime; osc('sine', 130, t, .2, .8, { to:46 }); noise(t, .12, .5, 620, .8); }, jump() { noise(A.currentTime, .09, .18, 2300, 7, 'bandpass', { to:3700 }); }, squeak() { noise(A.currentTime, .06, .1, 3000, 14, 'bandpass', { to:4200 }); },
+  beat(v = 1) { const t = A.currentTime; for (const [d, g] of [[0, 1], [.17, .7]]) { osc('sine', 62, t + d, .16, .95 * g * v, { to:36 }); noise(t + d, .05, .16 * g * v, 180, .8, 'lowpass'); } duck(.3, .6); }, clunk() { const t = A.currentTime; osc('square', 92, t, .09, .32, { to:44 }); noise(t, .07, .55, 1300, .9); noise(t + .03, .35, .1, 320, .7); },
   thud(v = .5) { const t = A.currentTime; osc('sine', 150 + v * 30, t, .1 + v * .06, .15 + v * .5, { to:62 }); noise(t, .05, .08 + v * .28, 900, .8); },
   net() { const t = A.currentTime; noise(t, .3, .4, 900, .7, 'bandpass', { to:300 }); },
   // a real pea-less whistle: three reeds beating against each other, breath noise, a hard start and a clean stop.
