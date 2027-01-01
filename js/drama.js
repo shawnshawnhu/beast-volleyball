@@ -1,0 +1,37 @@
+// The stage behind the big moments: flat ink pages, hanging splinters, silhouettes. Shared by the opening film, the face-off, the winning point and the result page.
+// Whatever is on layer 2 stays; the hall, the crowd and everybody else step out while a page is up.
+import * as THREE from 'three';
+import { focusLines } from './manga.js';
+export const RED = '#d8232e', BLUE = '#1b3a8f', INK = '#0c1220', PAPER = '#fffdf6', GOLD = '#ffb52e';
+const W = 1152, H = 648, out3 = k => 1 - (1 - k) ** 3;
+const burst = (a, b, d, l1, l2) => x => { const g = x.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * .6); g.addColorStop(0, a); g.addColorStop(.34, b); g.addColorStop(1, d); x.fillStyle = g; x.fillRect(0, 0, W, H); focusLines(x, W, H, W / 2, H / 2, W * .15, 90, l1, 1.1); focusLines(x, W, H, W / 2, H / 2, W * .3, 70, l2, 1.5); };
+const streak = (base, L) => x => { x.fillStyle = base; x.fillRect(0, 0, W, H); let r = 7; const rn = () => (r = r * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 170; i++) { const y = rn() * H, h = 1 + rn() ** 3 * 16, a = rn() * W * 1.2 - W * .2, w = W * (.25 + rn() * .7); x.fillStyle = L[i % L.length]; x.beginPath(); x.moveTo(a, y); x.lineTo(a + w * .6, y - h / 2); x.lineTo(a + w, y); x.lineTo(a + w * .6, y + h / 2); x.fill(); } };
+const sun = (c0, c1, c2, halo, gr) => x => { x.fillStyle = '#070a14'; x.fillRect(0, 0, W, H); const h = H * .665, g = x.createRadialGradient(W / 2, h, 20, W / 2, h, W * .5); g.addColorStop(0, c0); g.addColorStop(.3, c1); g.addColorStop(.72, c2); g.addColorStop(.722, `rgba(${halo},.42)`); g.addColorStop(1, `rgba(${halo},0)`); x.save(); x.beginPath(); x.rect(0, 0, W, h); x.clip(); x.fillStyle = g; x.fillRect(0, 0, W, H); x.restore(); const q = x.createLinearGradient(0, h, 0, H); q.addColorStop(0, gr); q.addColorStop(.22, '#1a0a14'); q.addColorStop(1, '#070a14'); x.fillStyle = q; x.fillRect(0, h, W, H - h); };
+const versus = x => { const half = (f, l) => { x.save(); x.beginPath(); const e = [[.53, 0], [.475, .3], [.525, .36], [.465, .68], [.515, .73], [.455, 1]]; x.moveTo(l ? 0 : W, 0); for (const [a, b] of e) x.lineTo(a * W, b * H); x.lineTo(l ? 0 : W, H); x.closePath(); x.clip(); f(x); x.restore(); return e; }; half(burst('#ff8a5a', RED, '#6d0a13', INK, '#ff5a3c'), true); const e = half(burst('#9fc4ff', '#2450bd', '#0b1a48', INK, '#6f9dff'), false); x.lineJoin = 'miter'; for (const [w, c] of [[30, INK], [15, PAPER]]) { x.lineWidth = w; x.strokeStyle = c; x.beginPath(); e.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](a * W, b * H + (i ? i === 5 ? 20 : 0 : -20))); x.stroke(); } };
+const PAGE = { vs:versus, eyeR:streak(RED, [INK, '#a3121b', '#ff5560']), eyeK:streak(INK, ['#2a3654', RED, '#05070d']), eyeB:streak(BLUE, [INK, '#10265f', '#5f8dff']), hitA:burst('#ff5a3c', '#8c0f19', '#0a0d18', INK, RED), hitB:burst('#ffffff', '#fff3df', '#e9dcc8', RED, INK), hitC:burst('#ffd27a', RED, '#7c0c14', INK, GOLD), hitD:burst('#cfe2ff', '#2a56c8', '#0c1c4c', INK, '#9fc0ff'), sun:sun('#ffd98a', '#ff6a3a', RED, '216,35,46', '#5c0f18') };
+
+export class Drama {
+  constructor(stage) {
+    this.stage = stage; this.tex = {}; this.live = null; this.n = 0; this.v = new THREE.Vector3();
+    this.card = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ fog:false, toneMapped:false, depthWrite:false })); this.card.renderOrder = -5;
+    const n = 90, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, .5, 0, -.5, -.5, 0, .5, -.5, 0], 3)); this.sh = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ side:THREE.DoubleSide, fog:false, toneMapped:false }), n);
+    for (const m of [this.card, this.sh]) { m.visible = false; m.frustumCulled = false; m.layers.enable(2); stage.scene.add(m); } for (const l of [stage.key, stage.fill, stage.hemi]) l.layers.enable(2);
+    this.seed = Array.from({ length:n }, () => { const a = Math.random() * 6.283, b = Math.acos(2 * Math.random() - 1); return { d:new THREE.Vector3(Math.sin(b) * Math.cos(a), Math.cos(b) * .9, Math.sin(b) * Math.sin(a)), r:.95 + Math.random() ** 1.3 * 2.4, w:.03 + Math.random() ** 3 * .13, l:.1 + Math.random() ** 2 * .5, q:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * 6.283) }; });
+  }
+  page(k) { if (this.tex[k]) return this.tex[k]; const c = document.createElement('canvas'); c.width = W; c.height = H; PAGE[k](c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; this.stage.r.initTexture(t); return this.tex[k] = t; }
+  free(...L) { L.forEach(k => { this.tex[k]?.dispose(); delete this.tex[k]; }); }
+  warm(...L) { L.forEach(k => this.page(k)); }
+  tag(...roots) { for (const r of roots) r.traverse(o => o.layers.enable(2)); }
+  tagFx(fx) { this.tag(fx.g); for (const q of [...fx.blob, ...fx.feet]) q.traverse(o => o.layers.disable(2)); }
+  // flip: +1 or -1, so two pages in a row do not stream the same way
+  show(k, flip = 1) { if (!this.live) this.mask = this.stage.cam.layers.mask; this.live = k; this.flip = flip; this.card.material.map = this.page(k); this.card.material.needsUpdate = true; this.card.visible = true; this.sh.visible = false; this.stage.cam.layers.set(2); }
+  hide() { this.card.visible = this.sh.visible = false; if (this.live) { this.stage.cam.layers.mask = this.mask; this.live = null; } }
+  place(c, t, roll = c.roll ?? 0) { if (!this.live) return; const A = this.stage.w / this.stage.h, d = 14, w = 2 * d * Math.tan(c.f * Math.PI / 360), jig = this.live === 'sun' ? 0 : Math.floor(t * 12) % 2, X = Math.max(w * A, w * 16 / 9) * 1.18, m = this.card; this.v.set(c.tx - c.x, c.ty - c.y, c.tz - c.z).normalize(); m.position.set(c.x, c.y, c.z).addScaledVector(this.v, d); m.lookAt(c.x, c.y, c.z); m.scale.set(X * this.flip * (1 + jig * .012), X * 9 / 16 * (1 + jig * .012), 1); m.rotateZ(roll * .4); }
+  // splinters hanging in the air: they give the circling camera something to pass. wide: only behind the subject, further out
+  shards(P, cols) { const m = this.sh, c = new THREE.Color(); this.at = P.clone(); this.seed.forEach((_, i) => m.setColorAt(i, c.set(cols[i % cols.length]))); m.instanceColor.needsUpdate = true; m.visible = true; }
+  splinter(k, wide = 1) { const m = this.sh, M = this.m4 ??= new THREE.Matrix4(), q = this.q4 ??= new THREE.Quaternion(), p = this.p4 ??= new THREE.Vector3(), z = this.z4 ??= new THREE.Vector3(), d = this.d4 ??= new THREE.Vector3(), up = this.up ??= new THREE.Vector3(0, 1, 0), g = (.35 + out3(k) * .75) * wide; this.seed.forEach((e, i) => { d.copy(e.d); if (wide > 1) d.z = -Math.abs(d.z); q.setFromUnitVectors(up, d).multiply(e.q); p.copy(d).multiplyScalar(e.r * g).add(this.at); const nr = Math.min(1, Math.max(0, (p.distanceTo(this.stage.cam.position) - .8) * 1.4)); /* none of them may hang right in front of the lens */ m.setMatrixAt(i, M.compose(p, q, z.set(e.w * nr + 1e-4, e.l * nr + 1e-4, 1))); }); m.instanceMatrix.needsUpdate = true; }
+  light(k) { const s = this.stage; if (!this.l0) this.l0 = [s.key.intensity, s.hemi.intensity, s.fill.intensity]; const [a, b, c] = this.l0; s.key.intensity = a * k; s.hemi.intensity = b * (k ? k * .8 + .2 : .04); s.fill.intensity = c * (k ? k * .8 + .2 : .6); }
+  unlight() { if (!this.l0) return; const s = this.stage; [s.key.intensity, s.hemi.intensity, s.fill.intensity] = this.l0; this.l0 = null; }
+  ink(a, on) { on ? a.tint.value.set(.012, .01, .03, .985) : a.tint.value.set(0, 0, 0, 0); }
+  off() { this.hide(); this.unlight(); }
+}
