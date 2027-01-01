@@ -637,6 +637,12 @@ body.small[data-screen=select][data-tab=info] #selq.on{display:block;animation:s
 @media (orientation:portrait) and (max-width:900px){.touch.svpick #sv:not([hidden]),.touch.small.svpick #sv:not([hidden]){grid-template-columns:repeat(5,minmax(0,1fr));left:calc(10px + var(--sl));right:calc(10px + var(--sr));bottom:calc(196px + var(--sb))}}
 /* serve bar: dead centre of the picture, above both thumbs */
 @media (orientation:landscape){.touch #tbar,.touch.small #tbar,.touch:not(.small) #tbar{left:50%!important;width:min(calc(100% - 420px),400px)!important;bottom:calc(106px + var(--sb))}.touch #tbl,.touch.small #tbl,.touch:not(.small) #tbl{left:50%!important;bottom:calc(148px + var(--sb))}.touch:not(.small) #tbar{width:min(calc(100% - 480px),560px)!important;bottom:calc(150px + var(--sb))}.touch:not(.small) #tbl{bottom:calc(200px + var(--sb))}}
+@media (orientation:landscape) and (max-width:705px){.touch.small.svpick #sv:not([hidden]){grid-template-columns:repeat(5,52px);gap:3px;right:calc(140px + var(--sr))}.touch.small.svpick #mm{left:calc(166px + var(--sl))}.touch.small.svpick #mmc{width:64px;height:64px}.touch.svpick .svi{font-size:12px}}
+@media (orientation:landscape) and (max-width:640px){.touch.small.svpick #sv:not([hidden]){grid-template-columns:repeat(5,49px);gap:2px}.touch.small.svpick #mm{bottom:calc(108px + var(--sb))}}
+@media (orientation:portrait) and (max-width:640px){.slots.six{gap:4px}.slots.six .slot{width:min(36px,calc((var(--vw)*100 - 184px)/6 - 4px));height:38px;font-size:10px}.slots.six .slot em{right:-3px;width:16px;height:16px;font-size:10px;line-height:12px}}
+body.small #acts #quit{padding-inline:14px;min-width:58px}
+body[data-tab=wear] :is(#fteam,#autofill){display:none!important}
+#wear button{white-space:nowrap}@media (orientation:portrait) and (max-width:380px){#wear h3,#wear .wh b,#wear .wh{white-space:nowrap;font-size:15px}#wear .wh button{font-size:14px;padding-inline:7px}}
 </style>
 <section class="screen" id="vs" data-s="vs" hidden><div id="vsbox"></div><div id="vsm">VS</div></section>
 <section class="screen sheet" id="party" data-s="party" hidden><div class="box"><button class="xx" id="pleave" aria-label="離開房間">✕</button><h2>組隊房 <small id="pnum"></small></h2>

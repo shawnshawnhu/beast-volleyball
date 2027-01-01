@@ -45,7 +45,7 @@ const camName = () => opt.cam === 'gal' ? '看台' : '動感'; // measured with 
 const TIPS = [['光圈抓更準', 45, 93, '誤差從 0.1 秒縮到 0.07 秒，影響最大'], ['打沒人守的地方', 45, 82, '小地圖有斜線的那格，代表有人守'], ['記得攔網', 36, 45, '對手舉球後就準備跳，別只站著看'], ['學會跳發', 42, 63, '跟低手發球比。先練熟起跳、擊球兩下的節奏'], ['必殺要放掉', 37, 45, '能量滿就用掉，留著等於浪費'], ['隊裡要有攻擊手', 17, 53, '三隻都選接球強，換成三隻都扣球強']];
 function tipList() { return TIPS.map(([n, a, b, d]) => { const e = el('div', 'wt'), r = el('p'); r.append(el('em', '', `${a}%`), ' → ', el('strong', '', `${b}%`)); e.append(el('b', '', n), r, el('span', '', d)); return e; }); }
 function typeList() { if (!wild()) return Object.entries(REAL).map(([k, T]) => { const d = el('div'); d.append(el('b', '', T.n), el('span', '', T.d), el('small', '', ROSTER.filter(r => SIG[r.id].r === k).map(r => r.name).join('、'))); return d; }); return Object.entries(TRICK).map(([k, T]) => { const d = el('div'); d.append(el('b', '', T.n), el('small', '', ROSTER.filter(r => SIG[r.id].t === k).map(r => `${r.name}（${GAG[SIG[r.id].g].n}）`).join('、'))); return d; }); }
-function camLab() { $('#cbtn').replaceChildren(el('small', '', '鏡頭'), el('b', '', camName())); $('#pcam').textContent = `鏡頭：${camName()}（按一下換${opt.cam === 'gal' ? '動感' : '看台'}）`; }
+function camLab() { $('#cbtn').replaceChildren(el('small', '', '鏡頭'), el('b', '', camName())); $('#pcam').textContent = `換鏡頭（現在：${camName()}）`; }
 function flipCam() { opt.cam = opt.cam === 'gal' ? 'dyn' : 'gal'; store.set('cam', opt.cam); segs(); if (screen === 'match') toast(opt.cam === 'gal' ? '鏡頭：看台（影片的角度）' : '鏡頭：動感（跟著球跑）', 1400); }
 function toast(t, ms = 2400) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), ms); }
 
