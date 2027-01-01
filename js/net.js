@@ -4,12 +4,12 @@ import { byId } from './roster.js';
 import { cleanFit } from './outfits.js';
 export class Net {
   constructor() { this.room = null; this.me = null; this.st = { app:'jv1', s:'idle' }; this.ev = []; this.n = 0; this.seen = 0; this.op = null; this.h = {}; this.queue = []; this.ready = false; }
-  async connect() { if (this.ready) return true; let r = null; if (window.JV_STANDALONE) { try { const m = await import('./peer.js'); r = await m.peerRoom(window.JV_PEER); } catch (e) { console.error(e); return false; } this.direct = r; this.room = r; this.ready = true; r.onPeers(c => this.peers(c.peers)); return true; }
-    if (!window.claude?.use) return false; try { r = await Promise.race([window.claude.use('room'), new Promise(q => setTimeout(() => q(null), 9000))]); } catch {} if (!r) return false; this.room = r; this.ready = true; r.onPeers(c => this.peers(c.peers), () => { this.ready = false; this.h.down?.(); }); return true; }
+  async connect() { if (this.ready) return true; let r = null; if (window.JV_STANDALONE) { try { const m = await import('./peer.js'); r = await m.peerRoom(window.JV_PEER); } catch (e) { console.error(e); return false; } this.direct = r; this.room = r; this.ready = true; r.onPeers(c => { this.peers(c.peers); this.px?.(c.peers); }); return true; }
+    if (!window.claude?.use) return false; try { r = await Promise.race([window.claude.use('room'), new Promise(q => setTimeout(() => q(null), 9000))]); } catch {} if (!r) return false; this.room = r; this.ready = true; r.onPeers(c => { this.peers(c.peers); this.px?.(c.peers); }, () => { this.ready = false; this.h.down?.(); }); return true; }
   on(k, f) { this.h[k] = f; }
   send(p) { Object.assign(this.st, p); try { this.room?.presence(p).catch(() => {}); } catch {} }
   myId() { return this.room?.peers().find(p => p.sameTab)?.peer ?? null; }
-  list() { return (this.room?.peers() ?? []).filter(p => !p.sameTab && p.kind === 'viewer' && p.presence?.app === 'jv1' && p.presence.s === 'host' && !p.presence.w).map(p => ({ peer:p.peer, code:String(p.presence.c ?? '').slice(0, 6), name:String(p.presence.nm ?? '選手').slice(0, 10) })); }
+  list() { return (this.room?.peers() ?? []).filter(p => !p.sameTab && p.kind === 'viewer' && (p.presence?.app === 'jv1' && !p.presence.w || p.presence?.app === 'jv2' && !p.presence.lob?.pl) && p.presence.s === 'host').map(p => ({ peer:p.peer, team:p.presence.app === 'jv2', code:String(p.presence.c ?? '').slice(0, 6), name:String(p.presence.nm ?? '選手').slice(0, 10) })); }
   host(code, name, goal) { this.reset(); this.role = 'host'; this.team = 0; this.send({ app:'jv1', s:'host', c:code, nm:name, w:null, pk:null, rd:0, ev:[], n:0, sn:null, go:0, goal }); }
   join(peer, name) { this.reset(); this.role = 'guest'; this.team = 1; this.op = peer; this.send({ app:'jv1', s:'join', w:peer, nm:name, pk:null, rd:0, ev:[], n:0, sn:null, go:0 }); this.jt = Date.now(); }
   async hostDirect(code, name, goal) { await this.direct.open(code); this.host(code, name, goal); }

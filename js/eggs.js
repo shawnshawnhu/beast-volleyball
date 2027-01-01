@@ -15,7 +15,8 @@ const MAT = new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.82 })
 const part = (...g) => { const m = new THREE.Mesh(mergeGeometries(g.flat()), MAT); m.castShadow = true; return m; };
 const blob = (() => { let t; return (w, d) => { if (!t) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(6,18,44,.6)'); q.addColorStop(1, 'rgba(6,18,44,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); t = new THREE.CanvasTexture(c); } const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map:t, transparent:true, depthWrite:false })); m.rotation.x = -Math.PI / 2; m.position.y = .014; m.renderOrder = 1; return m; }; })();
 
-class Npc { // small spectators: one draw per moving part
+export { part, box, cyl, limb };
+export class Npc { // small spectators: one draw per moving part
   constructor(o) {
     Object.assign(this, { pose:'stand', fur:'#c9905a', top:'#4a6a9a', pants:'#2d3240', ears:'round', belly:'#f3e6d2' }, o); const g = this.g = new THREE.Group(), f = this.fur, sit = this.pose !== 'stand' && this.pose !== 'walk', hy = this.hy = this.pose === 'squat' ? .3 : this.pose === 'sit' ? .5 : this.pose === 'floor' ? .17 : .52; this.k = R() * 9; g.scale.setScalar(o.s ?? 1.12);
     const T = [ball(.2, this.top, 0, hy + .2, 0, 1, 1.25, .82), ball(.17, this.pants, 0, hy, 0, 1.05, .75, .95), box(.13, .1, .012, '#ffffff', 0, hy + .24, .163)];

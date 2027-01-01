@@ -101,7 +101,7 @@ input{font:700 20px/1.2 inherit;font-family:inherit;color:var(--ink);background:
   <h3>什麼時候放必殺</h3><p>能量滿了就按「必殺」，<b>下一顆扣球</b>會放出來，<b>托給誰就誰放</b>，不用自己抓時機。再按一次可以取消。</p>
   <h3>50 隻的必殺</h3><p>能量滿放出來的扣球分成下面幾種，每隻動物擅長的不同。想看更誇張的，可以在設定的「必殺球風格」切換。</p><div id="htypes"></div>
   <h3>換人扣球</h3><p>隊友舉球前，每個能扣的人頭上會出現名牌。<b>搖桿往上推</b>（鍵盤 ↑）給上面那隻，<b>往下推</b>（↓）給下面那隻，名牌會跟著亮。6 對 6 往後推是給後排。不推就給最會扣的。直接點名牌也可以。</p>
-  <h3>同機雙打</h3><p>玩家一：WASD 移動，F 擊球、G 跳、H 必殺、R 切換。玩家二：方向鍵移動，數字鍵盤 1、2、3 或「, . /」。也支援遊戲手把。</p>
+  <h3>組隊房（2～6 人連線）</h3><p>一人控制一隻，真的要互相接、舉、扣。頭下有名字的是真人，黃色的「你」是自己。「擊球」變亮才是輪到你；沒輪到時可以推搖桿跑位，對手扣球時按「跳」攔網。能量是全隊的，誰按必殺都可以，下一個扣球的人放出來。</p><h3>同機雙打</h3><p>玩家一：WASD 移動，F 擊球、G 跳、H 必殺、R 切換。玩家二：方向鍵移動，數字鍵盤 1、2、3 或「, . /」。也支援遊戲手把。</p>
   <h3>狀況劇</h3><p>體力見底會抽筋，落地可能扭到腳，隊友會撞在一起，每隻動物還有自己的 BUG。不想要可以在設定關掉。</p>
   <p style="margin-top:18px"><button class="btn pri" id="bdrill">發球練習</button> <button class="btn pri" id="bultt">必殺練習</button> <button class="btn pri" id="badv">進階教學</button> <button class="btn" data-home>知道了</button></p></div></section>
 <section class="screen sheet" data-s="set" hidden><div class="box"><button class="xx" data-home aria-label="關閉">✕</button><h2>設定</h2>
@@ -128,7 +128,7 @@ input{font:700 20px/1.2 inherit;font-family:inherit;color:var(--ink);background:
   <p><button class="btn" data-home>完成</button></p></div></section>
 <section class="screen sheet" data-s="online" hidden><div class="box"><button class="xx" data-home aria-label="關閉">✕</button><h2>連線對戰</h2><p id="onmsg" class="mut"></p>
   <div id="onform"><div class="row"><label>你的名字<input id="nick" maxlength="10" autocomplete="off"></label></div>
-  <h3>開房間</h3><p class="mut">賽制在下一頁由開房的人決定。</p><button class="btn pri" id="mk">開一間房</button>
+  <h3>開房間</h3><div id="mks"><button class="btn pri" id="mkp"><b>組隊房</b><span>一人控制一隻，2～6 人</span></button><button class="btn" id="mk"><b>單挑房</b><span>一人帶一隊，2 人</span></button></div>
   <h3>加入房間</h3><div id="rooms"></div><div class="row"><label>房號<input id="jc" inputmode="numeric" maxlength="4" autocomplete="off"></label><button class="btn" id="jn">加入</button></div></div>
   <div id="wait" hidden><p>房號</p><div id="code">0000</div><p class="mut" id="waittip">把邀請傳給朋友，他打開連結、選「連線對戰」，輸入房號就能開打。兩邊都要登入 Claude。傳完回到這一頁等他。</p><textarea id="invt" readonly rows="3" hidden></textarea><button class="btn pri" id="inv">複製邀請</button> <button class="btn" id="cancel">取消</button></div>
   <p style="margin-top:18px"><button class="btn" data-home>回首頁</button></p></div></section>
@@ -490,9 +490,28 @@ body:not(.small) #who{top:calc(170px + var(--st))}
 .tacon #toast{visibility:hidden}
 #netw{position:fixed;z-index:30;left:50%;bottom:calc(10px + var(--sb));transform:translateX(-50%);background:var(--ink);color:#fff;border-left:5px solid var(--red);padding:5px 14px;font-weight:900;font-size:14px;white-space:nowrap;pointer-events:none}body:not([data-screen=match]) #netw{display:none}#invt{display:block;width:100%;margin:0 0 10px;font:inherit;font-size:14px;padding:8px;border:3px solid var(--ink);background:#fff;color:var(--ink);resize:none}
 .invd #onform h3,.invd #onform p.mut,.invd #mk,.invd #rooms{display:none}.invd #jn{background:var(--red);color:#fff}
+#mks{display:flex;flex-wrap:wrap;gap:12px}#mks .btn{display:grid;gap:5px;text-align:start;flex:1 1 220px}#mks span{font:700 14px/1.2 "Noto Sans TC",sans-serif}.room em{font-style:normal;font-weight:900;color:var(--amb)}
+#party .box,#ppick .box{width:min(880px,calc(var(--vw)*95));max-height:calc(var(--vh)*96);display:grid;gap:8px;padding-bottom:12px;align-content:start}#party h2,#ppick h2{font-size:30px;padding-block:7px 10px;margin-bottom:0;padding-right:64px}#party h2 small{font:900 17px/1 var(--n,inherit);color:var(--amb);margin-inline-start:8px}#party .box>.xx,#ppick .box>.xx{position:absolute;right:8px;top:8px;margin:0;float:none;z-index:6}
+.pth{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:900}.pth .btn{margin:0;font-size:17px;padding:7px 14px;min-height:40px}#pcode{font-size:22px;color:var(--red)}#psum{font-size:15px}
+#pseat{display:grid;grid-template-columns:1fr 1fr;gap:12px}#pseat>div{display:grid;gap:6px;align-content:start}#pseat h3{margin:0;font-size:19px;padding:3px 16px}#ps1 h3{background:var(--blue)}
+.pst{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:9px;align-items:center;text-align:start;background:#e4e8ef;color:var(--ink);border:3px solid transparent;padding:0 9px 0 0;min-height:50px;font-family:inherit}.pst .pf,.pac .pf{display:block;aspect-ratio:1;background:#e9e5da url(roster.jpg) var(--x) var(--y)/1000% 500%}.pst .pf{width:48px}.pst div{display:grid;min-width:0}.pst b{font-size:16px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pst span{font-size:13px;font-weight:700;color:#4a5468;white-space:nowrap}.pst em{font-style:normal;font-weight:900;font-size:13px;color:#4a5468}.pst em.ok{color:#0b7a3b}.pst em.aw{color:var(--red)}.pst.hu{background:#fff;border-color:var(--ink)}.pst.me{background:var(--amb);border-color:var(--ink)}.pst.me span,.pst.me em{color:var(--ink)}.pst:not(.hu):not(.me){opacity:.86}
+#popt{display:flex;flex-wrap:wrap;gap:6px 16px}#popt[hidden]{display:none}#popt .seg{margin:0;justify-content:flex-start}#popt .seg[hidden]{display:none}#popt .seg button{min-height:38px;padding:4px 12px;font-size:15px}
+.pft{display:flex;align-items:center;gap:10px}.pft p{flex:1;margin:0;font-size:15px}.pft .btn{margin:0;font-size:20px;padding:10px 18px;white-space:nowrap}
+#ppick{z-index:45}#ppf{margin:0;justify-content:flex-start}#ppd{margin:0;font-size:15px}#ppg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.pac{display:grid;justify-items:center;gap:1px;background:#fff;color:var(--ink);border:3px solid var(--ink);padding:0 0 5px;font-family:inherit}.pac .pf{width:100%;aspect-ratio:1.6;background-size:1000% auto;background-position-y:calc(var(--y))}.pac b{font-size:16px}.pac span{font-size:12.5px;font-weight:700;color:#4a5468;white-space:nowrap}.pac.on{background:var(--amb)}.pac:disabled{opacity:.35}
+#pns{position:absolute;inset:0;pointer-events:none;z-index:1}#pns[hidden]{display:none}.pn{position:absolute;transform:translate(-50%,0);background:rgba(8,13,26,.78);color:#fff;font-size:13px;font-weight:900;padding:1px 8px;white-space:nowrap;border-bottom:3px solid var(--red)}.pn.t1{border-color:#5f97ff}.pn[hidden]{display:none}.pn.me{background:var(--amb);color:var(--ink);font-size:14px}.pn.on{outline:2px solid #fff}.small .pn{font-size:11px;padding:0 6px}.small .pn.me{font-size:12px}body:not([data-screen=match]) #pns{display:none}
+.pwait #bh{opacity:.4}body[data-screen=party] #netw{display:block}#netw[hidden]{display:none!important}
+.small #party h2,.small #ppick h2{font-size:22px;padding-block:5px 7px}.small #party .box,.small #ppick .box{gap:5px;padding-bottom:8px}.small .pst{min-height:42px;grid-template-columns:40px minmax(0,1fr) auto}.small .pst .pf{width:40px}.small .pst b{font-size:14px}.small .pst span,.small .pst em{font-size:12px}.small #pseat h3{font-size:15px;padding:2px 12px}.small #popt .seg button{min-height:40px;padding:3px 10px;font-size:14px}.small .pft .btn{font-size:17px;padding:8px 14px}.small .pft p{font-size:13px}.small .pac .pf{aspect-ratio:2}.small .pac b{font-size:14px}.small .pac span{font-size:11px}.small #mks .btn{padding:8px 12px}.small #mks span{font-size:12.5px}.small .pth .btn{font-size:15px;padding:6px 12px}.small #pcode{font-size:18px}
+.pac .pf{width:min(100%,92px);aspect-ratio:1!important;background-size:1000% 500%;background-position:var(--x) var(--y)}.small .pac .pf{width:74px}.small #ppg{gap:5px}.small #ppd{display:none}
+#netw{bottom:calc(46px + var(--sb))}
 </style>
 <section class="screen" id="vs" data-s="vs" hidden><div id="vsbox"></div><div id="vsm">VS</div></section>
-<div id="netw" hidden></div>
+<section class="screen sheet" id="party" data-s="party" hidden><div class="box"><button class="xx" id="pleave" aria-label="離開房間">✕</button><h2>組隊房 <small id="pnum"></small></h2>
+  <div class="pth"><b id="pcode"></b><button class="btn" id="pinv">複製邀請</button><span id="psum"></span></div>
+  <div id="pseat"><div id="ps0"></div><div id="ps1"></div></div>
+  <div id="popt"><div class="seg" data-p="n"><button data-v="2">2 對 2</button><button data-v="3">3 對 3</button></div><div class="seg" data-p="co"><button data-v="false">分兩隊對打</button><button data-v="true">合作打電腦</button></div><div class="seg" id="plv" data-p="lv"><button data-v="0">輕鬆</button><button data-v="1">普通</button><button data-v="2">困難</button><button data-v="3">鬼神</button></div><div class="seg" data-p="goal"><button data-v="7">7 分</button><button data-v="11">11 分</button><button data-v="15">15 分</button></div></div>
+  <div class="pft"><p id="ptip"></p><button class="btn" id="pani">換動物</button><button class="btn pri" id="pgo">準備好了</button></div></div></section>
+<div id="ppick" class="screen sheet" hidden><div class="box"><button class="xx" id="ppx" aria-label="關閉">✕</button><h2>選你的動物</h2><div class="seg" id="ppf"></div><p id="ppd"></p><div id="ppg"></div></div></div>
+<div id="netw" hidden></div><div id="pns" hidden></div>
 <div id="cine" hidden><i class="cb"></i><i class="cb"></i><div id="cinT"></div><div id="cinB" hidden></div><em>點一下跳過</em></div>
 <div id="tcourse" class="screen sheet" hidden><div class="box"><h2>選教學</h2><button class="btn pri" id="tcb">新手教學　發球、接舉扣、攔網、必殺</button><button class="btn pri" id="tca">進階教學　進攻招式、舉球位置、撲球</button><button class="btn" id="tcx">返回</button></div></div>
 <button id="lost" hidden><b>手機把畫面收回去了</b><span>點一下重新載入遊戲</span></button>
