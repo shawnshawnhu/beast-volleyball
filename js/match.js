@@ -22,11 +22,11 @@ export const velAt = (b, u) => { if (b.c2 && u > b.c2.u) return [b.c2.v[0], b.c2
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, hyp = Math.hypot;
 // id, label, text, power, spread, contact height, timing window (s), jump?, receive penalty
 export const SERVES = [
-  { id:'under', name:'低手發球', tag:'穩', pow:.26, win:.2,  acc:.25, jump:false, h:1.05, tossV:2.6, pen:0,   T:1.55, desc:'力道弱，但想打哪就到哪，幾乎不會失誤。', st:[2, 5, 5], low:1 },
-  { id:'over',  name:'上手發球', tag:'均', pow:.52, win:.125, acc:.7, jump:false, h:2.25, tossV:5.2, pen:.02, T:1.12, desc:'力道和控球都中等，隨時可用。', st:[3, 4, 3] },
-  { id:'float', name:'跳飄', tag:'飄', pow:.6,  win:.095, acc:.95, jump:true, h:2.7, tossV:6.2, pen:.17, T:1.16, desc:'球不旋轉，半空左右飄晃，對手很難接準。', st:[3, 3, 2], wob:.55 },
-  { id:'jump',  name:'跳發', tag:'爆', pow:1.0, win:.062, acc:1.5, jump:true, h:2.95, tossV:7.6, pen:.06, T:.74, desc:'威力最大。起跳和擊球都要抓準，失準就掛網或出界。', st:[5, 1, 1] },
-  { id:'sky',   name:'天空發球', tag:'高', pow:.3,  win:.13, acc:.85, jump:false, h:1.05, tossV:2.6, pen:.3, T:2.65, desc:'低手把球打上屋頂。垂直掉下來很難接到位，但對手有時間站好，落點也會飄。', st:[2, 2, 4], low:1 },
+  { id:'under', name:'低手發球', tag:'穩', pow:.26, win:.2,  acc:.25, jump:false, h:1.05, tossV:2.6, pen:0,   T:1.55, hint:'最穩', short:'幾乎不會失誤，但力道弱', desc:'力道弱，但想打哪就到哪，幾乎不會失誤。', st:[2, 5, 5], low:1 },
+  { id:'over',  name:'上手發球', tag:'均', pow:.52, win:.125, acc:.7, jump:false, h:2.25, tossV:5.2, pen:.02, T:1.12, hint:'平均', short:'力道和控球都中等', desc:'力道和控球都中等，隨時可用。', st:[3, 4, 3] },
+  { id:'float', name:'跳飄', tag:'飄', pow:.6,  win:.095, acc:.95, jump:true, h:2.7, tossV:6.2, pen:.17, T:1.16, hint:'會飄', short:'半空左右晃，對手難接準', desc:'球不旋轉，半空左右飄晃，對手很難接準。', st:[3, 3, 2], wob:.55 },
+  { id:'jump',  name:'跳發', tag:'爆', pow:1.0, win:.062, acc:1.5, jump:true, h:2.95, tossV:7.6, pen:.06, T:.74, hint:'最猛', short:'威力最大，但失準就掛網或出界', desc:'威力最大。起跳和擊球都要抓準，失準就掛網或出界。', st:[5, 1, 1] },
+  { id:'sky',   name:'天空發球', tag:'高', pow:.3,  win:.13, acc:.85, jump:false, h:1.05, tossV:2.6, pen:.3, T:2.65, hint:'最高', short:'垂直掉下來，很難接到位', desc:'低手把球打上屋頂。垂直掉下來很難接到位，但對手有時間站好，落點也會飄。', st:[2, 2, 4], low:1 },
 ];
 export const other = t => 1 - t;
 const sg = t => t === 0 ? -1 : 1; // team 0 plays on x < 0
