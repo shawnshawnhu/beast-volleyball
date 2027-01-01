@@ -36,7 +36,7 @@ zebra|spiral|dizzy|黑白條紋轉啊轉，對手看到頭昏
 giraffe|sky|stretch|球飛到天花板，對手抬頭看到脖子變長
 rhino|spiral|sink|球變成鑽頭，把人鑽進地板
 hippo|big|blow|球脹成一顆大水球，爆開把人沖飛
-gorilla|yoyo|scare|球跟著搥胸的節奏咚咚咚，嚇得人一直跳
+gorilla|yoyo|scare|球跟著捶胸的節奏咚咚咚，嚇得人一直跳
 sloth|slow|sleep|球慢到像停住，等到睡著它才落下
 polar|big|freeze|雪球越滾越大，把人封進冰塊
 penguin|wave|slip|球貼著冰面滑過來，踩到就滑倒
