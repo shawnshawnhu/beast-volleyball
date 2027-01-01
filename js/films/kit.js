@@ -23,6 +23,8 @@ export const quad = (m, ro = 6) => { const q = new THREE.Mesh(new THREE.PlaneGeo
 export { THREE }; export * from '../vfx.js';
 // film(second the name appears, S => { ...build...; return { start, tick(t, dt), cam(t) } })
 export const film = (name, f) => ({ name, build(S) { const d = f(S); this.start = () => d.start?.(); this.tick = (_, t, dt) => d.tick(t, dt); this.cam = (_, t) => d.cam(t); } });
+// a film for two: 'first' names whoever plays the first part (several names when a part can be played by any of them)
+export const duo = (name, first, f) => ({ name, first:first && first.split(','), build(S) { const d = f(S); this.start = () => d.start?.(); this.tick = (_, t, dt) => d.tick(t, dt); this.cam = (_, t) => d.cam(t); } });
 export const hex = c => { const q = C(c); return `vec3(${q.r.toFixed(4)},${q.g.toFixed(4)},${q.b.toFixed(4)})`; };
 const U_ = (S, u) => { const o = { T:{ value:0 } }; for (const k in u) o[k] = { value:u[k] }; S.tm.push(o.T); return o; }, decl = u => Object.entries(u).map(([k, v]) => `uniform ${typeof v === 'number' ? 'float' : v.isColor ? 'vec3' : v.isVector2 ? 'vec2' : v.isTexture ? 'sampler2D' : 'vec3'} ${k};`).join('');
 // a gradient sky; fr may change c and knows d (direction), y, a (angle from straight behind), T

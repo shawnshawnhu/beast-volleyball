@@ -1,12 +1,14 @@
 // Special moves as short films: the player. The films themselves are in films/, each athlete with its own scene, acting and camera.
 // While one runs the camera only sees layer 2, so the hall, the net and everybody else simply step out.
-import { THREE, cl, C, V, glow, setLo } from './films/kit.js'; import { POSES, P } from './chars.js'; import first from './films/first.js'; import * as b1 from './films/b1.js'; import * as b2 from './films/b2.js'; import * as b3 from './films/b3.js'; import * as b4 from './films/b4.js'; import * as b5 from './films/b5.js'; import * as b6 from './films/b6.js';
+import { THREE, cl, C, V, glow, setLo } from './films/kit.js'; import { POSES, P } from './chars.js'; import first from './films/first.js'; import * as b1 from './films/b1.js'; import * as b2 from './films/b2.js'; import * as b3 from './films/b3.js'; import * as b4 from './films/b4.js'; import * as b5 from './films/b5.js'; import * as b6 from './films/b6.js'; import * as c1 from './films/c1.js'; import * as c2 from './films/c2.js'; import * as c3 from './films/c3.js';
 const SHOWS = { ...first, ...b1.films, ...b2.films, ...b3.films, ...b4.films, ...b5.films, ...b6.films }; for (const p of [b1.poses, b2.poses, b3.poses, b4.poses, b5.poses, b6.poses]) for (const k in p) POSES[k] = P(p[k]);
-export const hasShow = id => !!SHOWS[id];
+for (const c of [c1, c2, c3]) { for (const k in c.films) SHOWS['+' + k] = c.films[k]; for (const k in c.poses) POSES[k] = P(c.poses[k]); } // moves for two, by the name of the move
+export const hasShow = id => !!SHOWS[id], hasDuo = n => !!SHOWS['+' + n];
 // ---------------------------------------------------------------- one running film
-const pool = new Map(); // at most 14 stay built (two teams of six and two to spare); the one not seen for longest goes first
+const pool = new Map(), trim = () => { for (const [k, o] of pool) { if (pool.size < 18) break; if (o.live) continue; pool.delete(k); o.free(); } }; // at most 18 stay built (two teams of six and some combos); the one not seen for longest goes first
 export class Show {
-  static get(E, id) { let s = pool.get(id); if (s) pool.delete(id); else { s = new Show(E, id); for (const [k, o] of pool) { if (pool.size < 14) break; if (o.live) continue; pool.delete(k); o.free(); } } pool.set(id, s); return s; } // E: { stage, fx, snd }
+  static get(E, id) { let s = pool.get(id); if (s) pool.delete(id); else { s = new Show(E, id); trim(); } pool.set(id, s); return s; } // E: { stage, fx, snd }
+  static duo(E, name) { const id = '+' + name; let s = pool.get(id); if (s) pool.delete(id); else { s = new Duo(E, id); trim(); } pool.set(id, s); return s; }
   static drop() { for (const s of pool.values()) s.free(); pool.clear(); }
   constructor(E, id) { setLo(E.stage.qn === 'low'); Object.assign(this, { E, id, def:Object.create(SHOWS[id]), g:new THREE.Group(), lens:new THREE.Group(), cam:E.stage.cam, lo:E.stage.qn === 'low', t:0, air:false, live:false, tm:[], auto:[], reset:[], face:[], tex:{} }); this.name = SHOWS[id].name; this.g.visible = false; this.g.add(this.lens); E.stage.scene.add(this.g); this.def.build(this); this.g.traverse(o => o.layers.set(2)); }
   ball() { const b = this.E.fx.ball, m = new THREE.Mesh(b.geometry, b.material); m.keep = 1; m.visible = false; return m; }
@@ -18,10 +20,28 @@ export class Show {
   act(p, m) { this.pose = p; this.mood = m; } put(x, y, z, ry = 0, rx = 0, rz = 0) { this.at = [x, y, z, ry, rx, rz]; }
   once(k, on) { if (!on || this.seen[k]) return false; this.seen[k] = 1; return this.t - this.skip > .03 || this.skip === 0; } // a cut that starts late does not replay what it skipped
   voice(v) { this.snd.voice(this.id, v); } shake(v) { this.o.shake?.(v); }
-  update(dt) { if (!this.live) return; const t = this.t += dt, a = this.a; this.lid = null; this.run = 0; this.def.tick(this, t, dt); a.run = this.run; if (this.fresh) { this.fresh = false; a.snap(this.pose); } const [x, y, z, ry, rx, rz] = this.at, g = this.g.position; a.root.position.set(g.x + x, g.y + y, g.z + z); a.root.rotation.set(rx, ry, rz); a.mood = this.mood; if (this.lid) a.lids.forEach((L, i) => { const v = this.lid[i % 2]; L.rotation.x = -1.12 + v * 1.3; }); for (const k of ['em2', 'du', 'dr']) this.def[k]?.tick?.(dt, this.cam.quaternion); for (const u of this.tm) u.value = t; for (const f of this.auto) f(t, dt); for (const q of this.face) q.quaternion.copy(this.cam.quaternion); }
+  update(dt) { if (!this.live) return; const t = this.t += dt, a = this.a; this.lid = null; this.run = 0; if (!this.fresh) { const [x, y, z, ry, rx, rz] = this.at, g = this.g.position; a.root.position.set(g.x + x, g.y + y, g.z + z); a.root.rotation.set(rx, ry, rz); /* the match has put him back on his own spot: hands and heads are measured from where the film last had him */ } this.def.tick(this, t, dt); a.run = this.run; if (this.fresh) { this.fresh = false; a.snap(this.pose); } const [x, y, z, ry, rx, rz] = this.at, g = this.g.position; a.root.position.set(g.x + x, g.y + y, g.z + z); a.root.rotation.set(rx, ry, rz); a.mood = this.mood; if (this.lid) a.lids.forEach((L, i) => { const v = this.lid[i % 2]; L.rotation.x = -1.12 + v * 1.3; }); for (const k of ['em2', 'du', 'dr']) this.def[k]?.tick?.(dt, this.cam.quaternion); for (const u of this.tm) u.value = t; for (const f of this.auto) f(t, dt); for (const q of this.face) q.quaternion.copy(this.cam.quaternion); }
   // where the camera stands now, in world space. The lens group rides on it
   view() { const c = this.def.cam(this, this.t), g = this.g.position, f = this.far; return { x:g.x + c.tx + (c.x - c.tx) * f, y:g.y + Math.max(Math.min(.3, c.y), c.ty + (c.y - c.ty) * f), z:g.z + c.tz + (c.z - c.tz) * f, tx:g.x + c.tx, ty:g.y + c.ty, tz:g.z + c.tz, f:c.f, roll:c.roll, blur:0 }; }
   place() { const c = this.cam, L = this.lens, A = c.aspect, h = Math.tan(c.fov * Math.PI / 360) * 1.5; L.position.copy(c.position).sub(this.g.position); L.quaternion.copy(c.quaternion); const D = this.dist ?? 1.5; L.translateZ(-D); const s = Math.max(h * 1.25, h * A * .72) * D / 1.5; L.scale.setScalar(s); }
   end() { if (!this.live) return; this.live = false; this.g.visible = false; if (this.E.fx?.g) this.E.fx.g.visible = this.fxv; this.cam.layers.mask = this.mask; for (const q of this.tag ?? []) q.layers.disable(2); this.tag = null; const a = this.a, { key, hemi, fill } = this.E.stage, w = this.was; key.color.copy(w.kc); key.intensity = w.ki; key.position.copy(w.kp); key.target.position.copy(w.tp); hemi.intensity = w.hi; hemi.color.copy(w.hc); fill.intensity = w.fi; fill.color.copy(w.fc); a.tint.value.set(0, 0, 0, 0); a.mood = null; a.root.rotation.set(0, this.ry, 0); this.air = false; }
   dispose() { this.end(); }
   free() { this.end(); this.g.removeFromParent(); this.g.traverse(o => { if (o.keep) return; o.geometry?.shared || o.geometry?.dispose?.(); for (const m of [].concat(o.material ?? [])) { m.map && m.map !== glow() && m.map.dispose(); m.dispose?.(); } }); for (const k in this.tex) this.tex[k].dispose(); this.def.mt?.dispose(); this.def.crt?.dispose(); } }
+
+// ---------------------------------------------------------------- a film for two
+// One of them in a film: the same words as the player above, but each has a place, a pose and a face of his own
+class Actor {
+  constructor(S) { this.S = S; }
+  bind(a) { Object.assign(this, { a, id:a.id, k:a.root.scale.y, h:a.height * a.root.scale.y, hat:.93 * a.root.scale.y, at:[0, 0, 0, 0, 0, 0], pose:'ready', mood:'calm', run:0, air:false, lid:null, fresh:true, ry:a.root.rotation.y }); return this; }
+  act(p, m) { this.pose = p; this.mood = m; } put(x, y, z, ry = 0, rx = 0, rz = 0) { this.at = [x, y, z, ry, rx, rz]; } cut() { this.fresh = true; }
+  ink(k, c = '#050306') { C(c).toArray(this.ic ??= []); this.a.tint.value.set(...this.ic, k); } voice(v) { this.S.snd.voice(this.id, v); }
+  bone(n, v) { this.a.bones[n].getWorldPosition(v); return this.S.g.worldToLocal(v); }
+  set(g) { const [x, y, z, ry, rx, rz] = this.at; this.a.root.position.set(g.x + x, g.y + y, g.z + z); this.a.root.rotation.set(rx, ry, rz); }
+  lay(g) { const { a } = this; if (this.fresh) { this.fresh = false; a.snap(this.pose); } this.set(g); a.mood = this.mood; a.run = this.run; if (this.lid) a.lids.forEach((L, i) => { L.rotation.x = -1.12 + this.lid[i % 2] * 1.3; }); }
+}
+export class Duo extends Show {
+  begin(o) { const P = this.P ??= [new Actor(this), new Actor(this)], r = this.def.first, b0 = r ? r.includes(o.b.id) && !(r.includes(o.a.id)) : false; super.begin(o); this.b = o.b; o.b.root.traverse(q => { if (!(q.layers.mask & 4)) { q.layers.enable(2); this.tag.push(q); } }); P[b0 ? 1 : 0].bind(o.a); P[b0 ? 0 : 1].bind(o.b); this.hit = P[b0 ? 1 : 0]; this.mate = P[b0 ? 0 : 1]; this.H = Math.max(P[0].h, P[1].h); this.far2 = Math.max(0, this.H - 1.75) * 1.5; this.def.start?.(this); return this; }
+  get pose() { return this.hit?.pose; } set pose(v) {} get run() { return this.hit?.run ?? 0; } set run(v) {} get air() { return !!this.hit?.air; } set air(v) {}
+  update(dt) { if (!this.live) return; const t = this.t += dt; for (const p of this.P) { p.lid = null; p.run = 0; if (!p.fresh) p.set(this.g.position); } this.def.tick(this, t, dt); for (const p of this.P) { p.lay(this.g.position); p.a.runP += p.run * dt * 24; } for (const u of this.tm) u.value = t; for (const f of this.auto) f(t, dt); for (const q of this.face) q.quaternion.copy(this.cam.quaternion); }
+  end() { if (!this.live) return; super.end(); for (const p of this.P) { p.a.tint.value.set(0, 0, 0, 0); p.a.mood = null; p.a.run = 0; p.a.root.rotation.set(0, p.ry, 0); } }
+}
