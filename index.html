@@ -612,6 +612,7 @@ body.hud2 #hud{visibility:hidden}body.hud2 #hud *{visibility:hidden!important}
 #tac.hd .box::before{display:none}#tac.hd.adv #tacc{padding:8px 12px}#tac.hd.adv #tacc .adl{width:100%}
 @media (orientation:portrait){#clt.tow b{font-size:calc(var(--vw)*26);left:6%}}
 body:not(.small) #tac.hd .tcl button>b{font-size:30px}body:not(.small) #tac.hd .tcl span{font-size:18px}body:not(.small) #tac.hd .tcl button{padding:12px 16px}body:not(.small) #tac.hd #tacw{font-size:17px}body:not(.small) #tac.hd #tacc{font-size:20px;padding:12px 18px}body:not(.small) #tac.hd .box{gap:12px;padding-inline:30px calc(30px + var(--sr))}body:not(.small) #tac.hd .th h2{font-size:44px}
+/* a speaker outside the picture is named */.bub.off::before{content:attr(data-n);display:block;font-size:.8em;line-height:1.2;color:var(--c)}
 </style>
 <section class="screen" id="vs" data-s="vs" hidden><div id="vsbox"></div><div id="vsm">VS</div></section>
 <section class="screen sheet" id="party" data-s="party" hidden><div class="box"><button class="xx" id="pleave" aria-label="離開房間">✕</button><h2>組隊房 <small id="pnum"></small></h2>

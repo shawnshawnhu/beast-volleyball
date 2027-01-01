@@ -51,5 +51,5 @@ alpaca|show|自拍時間|打好球一定要自拍|「等等，這角度！」
 hedge|prick|把球刺破|接球時偶爾會把球刺到漏氣|「啊……對不起……」
 capy|sleep|太放鬆|放鬆過頭，直接入定|「都好……呼……」
 `;
-export const QUIRK = Object.fromEntries(T.trim().split('\n').map(l => { const [id, type, name, desc, say] = l.split('|'); return [id, { type, name, desc, say }]; }));
-export const COMMON = { cramp:['抽筋！','「腳、腳抽筋了！」'], twist:['扭到腳！','「嘶……扭到了……」'], bump:['撞在一起！','「我的！」「我的！」'], tired:['累趴','「呼……呼……」'] };
+export const QUIRK = Object.fromEntries(T.trim().split('\n').map(l => { const [id, type, name, desc, say] = l.split('|'); return [id, { type, name, desc, say:say.replace(/[「」]/g, '') }]; }));
+export const COMMON = { cramp:['抽筋！','腳、腳抽筋了！'], twist:['扭到腳！','嘶……扭到了……'], bump:['撞在一起！','好痛！你也喊了喔？'], tired:['累趴','呼……呼……'] };
