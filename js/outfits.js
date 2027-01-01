@@ -65,11 +65,14 @@ export const GEAR = {
 export const GCOL = [['team','隊色'],['black','#17191f'],['white','#f7f6f2'],['red','#e02f38'],['blue','#2b63e0'],['pink','#ff6fa5'],['lime','#b9ec2f'],['orange','#ff8a1f'],['violet','#7a4ee0'],['own','角色色']];
 const BYST = { fierce:['band','none','black','finger','arm'], hyper:['band','none','white','finger','leg'], proud:['none','both','black','wrist','none'], sneak:['wide','one','black','none','none'], sly:['none','one','white','finger','none'], cool:['none','one','black','wrist','none'], elegant:['none','both','white','finger','none'], shy:['wide','both','white','finger','leg'], goofy:['band','none','white','none','all'], king:['none','one','white','wrist','none'], lazy:['none','none','black','none','leg'], zen:['none','none','white','finger','arm'] };
 export function defFit(id) { const [h, s, k, w, t] = BYST[PERSONA[id].stance] ?? BYST.cool; return { p:'team', c:'own', h, s, k, w, t, g:'team', x:'min' }; }
-const fit = {}; // what the player chose, id -> partial fit
-try { Object.assign(fit, JSON.parse(localStorage.getItem('jv_fit2') || '{}')); } catch {}
-export const getFit = id => ({ ...defFit(id), ...fit[id] });
-export function setFit(id, f) { fit[id] = f; try { localStorage.setItem('jv_fit2', JSON.stringify(fit)); } catch {} }
-export function resetFit(id) { delete fit[id]; try { localStorage.setItem('jv_fit2', JSON.stringify(fit)); } catch {} }
+// one kit for the whole team: kits[0] for whoever plays on this device, kits[1] for the second player of a shared one. Only the taping stays personal
+const DKIT = { p:'team', c:'own', h:'band', s:'none', k:'black', g:'team' }, kits = [0, 1].map(n => { try { return JSON.parse(localStorage.getItem('jv_kit' + n) || '{}') ?? {}; } catch { return {}; } });
+export const kitOf = n => ({ ...DKIT, ...(kits[n] ?? {}) }), fitOf = (id, n) => cleanFit(id, { ...defFit(id), ...kitOf(n) });
+export const getFit = id => fitOf(id, -1);
+export function setKit(n, p) { kits[n] = p ? { ...kits[n], ...p } : {}; try { localStorage.setItem('jv_kit' + n, JSON.stringify(kits[n])); } catch {} }
+// two teams in nearly the same colour could not be told apart: the second one changes
+const baseOf = (c, t) => (PALS.find(p => p[0] === c)?.[2] ?? TEAM[t].pal)[0], far = (a, b) => { const q = [a, b].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))); return Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1], q[0][2] - q[1][2]) > 110; };
+export const awayCol = (c0, c1) => far(baseOf(c0, 0), baseOf(c1, 1)) ? c1 : ['own', 'navy', 'red', 'black'].find(c => far(baseOf(c0, 0), baseOf(c, 1))) ?? 'navy';
 const okv = (k, v, d) => GEAR[k][1].some(q => q[0] === v) ? v : d;
 export function cleanFit(id, f = {}) { const d = defFit(id), o = {}; for (const k in GEAR) o[k] = okv(k, f?.[k], d[k]); o.g = GCOL.some(q => q[0] === f?.g) ? f.g : d.g; o.p = PRINTS.some(q => q[0] === f?.p) ? f.p : 'team'; o.c = PALS.some(q => q[0] === f?.c) ? f.c : 'own'; return o; }
 export const gearCol = (id, g, team) => g === 'own' ? byId[id].col : g === 'team' || !g ? ['#e02f38', '#2b52c4'][team] : GCOL.find(q => q[0] === g)?.[1] ?? '#17191f';
@@ -77,7 +80,7 @@ const TEAM = [{ pal:['#d42a2f','#8d1219','#ffd34d','#ffffff'], shorts:'#1c1c22' 
 export function resolve(id, f, team) {
   const s = SIGNATURE[id], P = PALS.find(p => p[0] === f?.c), k = f?.p ?? 'team', print = k === 'own' ? s.print : PRINTS.some(p => p[0] === k) ? k : 'team';
   if (print === 'team') return P?.[2] ? { print:'team', pal:P[2], shorts:P[3] } : { print:'team', ...TEAM[team] };
-  return { print, pal:P?.[2] ?? s.pal, shorts:P?.[3] ?? s.shorts };
+  return { print, pal:P?.[2] ?? (k === 'own' ? s.pal : TEAM[team].pal), shorts:P?.[3] ?? (k === 'own' ? s.shorts : TEAM[team].shorts) };
 }
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const poly = (x, p) => { x.beginPath(); p.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fill(); };
