@@ -483,7 +483,6 @@ body:not(.small) #who{top:calc(170px + var(--st))}
 @media (max-width:700px) and (orientation:portrait){#onform{grid-template-columns:1fr}.onj{border:0;padding:0}}
 .small [data-s=online] .box{padding-bottom:10px}.small #onform{gap:6px 20px}.small .onj{padding-inline-start:20px}.small #onform h3{font-size:19px;margin-block:2px 7px}.small #mks{gap:9px}.small .jr{gap:8px}.small .jr input{font-size:24px;padding-block:6px}.small #onform .nk input{padding-block:6px}.small #rooms{margin-top:6px}
 .hf{width:52px;height:52px;opacity:.86;border-bottom-width:4px;transition:opacity .15s,transform .15s;transform-origin:50% 0}.hf.on{opacity:1;transform:scale(1.14);z-index:1}.small .hf{width:44px;height:44px}.fs{gap:5px}.fs.six .hf{width:36px;height:38px}.small .fs.six .hf{width:28px;height:30px}
-.touch #sv:not(.open) .sc:not(.on){display:none}.touch #sv:not(.open) .sc.on{width:auto;padding-inline:14px;white-space:nowrap;display:flex;align-items:center;gap:8px}.touch #sv:not(.open) .sc.on em{float:none}.touch #sv:not(.open) .sc.on .sb{display:none}.touch #sv:not(.open) .sc.on::after{content:"換發球 ▾";font-size:13px;font-weight:900;color:var(--ink);border-inline-start:2px solid currentColor;padding-inline-start:8px}
 @media (orientation:landscape){.touch #sv{left:50%;top:calc(92px + var(--st));bottom:auto}.touch:not(.small) #sv{top:calc(122px + var(--st))}.touch #mm{left:calc(176px + var(--sl));right:auto;transform:none;bottom:calc(10px + var(--sb));top:auto}.touch.small #mmc{width:88px;height:88px}.touch.small #mm{padding:1px 4px 4px;background:rgba(8,13,26,.82)}}
 #hud:has(#sv.open:not([hidden])) .fs{opacity:0}.small #hud:has(#sv:not([hidden])) .pop{top:45%}
 .touch #stick{background:rgba(8,13,26,.34)}
@@ -622,6 +621,11 @@ body.small[data-screen=select][data-tab=info] #selq.on{display:block;animation:s
 .fpv #cg{display:none}
 @media (min-width:901px) and (max-width:1120px){body:not(.small) #select #pick{font-size:20px;padding-inline:14px;white-space:nowrap}body:not(.small) #select .acts .btn,body:not(.small) #select #acts .btn{padding-inline:12px}}
 @media (max-height:372px) and (orientation:landscape){.small .st{min-height:0;padding:4px 0}.small .st b{font-size:15px;line-height:1.2}.small .st small{font-size:12px;line-height:1.2}.small .st .seg button{min-height:34px;font-size:14px;padding:2px 11px}.small .st small button{padding:3px 0;font-size:12.5px}.small .pbd{padding-block:8px}.small .hc.big>span{height:72px}.small .pane .hc p,.small .pane .hl{font-size:14px;line-height:1.42}.small .pane .btn{padding:7px 16px;font-size:16px}}
+/* touch: the serve is changed with the button under the right thumb; its card shows up beside it for a moment */
+.aiming #bj.svb{opacity:1}#bj.svb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1;box-shadow:0 0 0 4px rgba(255,181,46,.35)}#bj.svb small{font-size:12px;font-weight:900;color:#5b6072}#bj.svb b{font-size:22px;font-weight:900}
+.touch #sv,.touch.small #sv,.touch:not(.small) #sv{left:auto;right:calc(236px + var(--sr));top:auto;bottom:calc(24px + var(--sb));transform:none;width:auto;pointer-events:none;opacity:0;transition:opacity .18s}.touch #sv.tip{opacity:1}.touch #sv .sc:not(.on){display:none}.touch #sv .sc.on,.touch.small #sv .sc.on{width:122px;min-height:0;padding:7px 10px}.touch #sv .sc.on .sb{display:block}.touch #sv .sc.on b{font-size:14px}
+.touch:not(.small) #sv{right:calc(258px + var(--sr))}
+@media (orientation:portrait) and (max-width:900px){.touch #sv,.touch.small #sv{right:calc(18px + var(--sr));bottom:calc(244px + var(--sb))}}
 </style>
 <section class="screen" id="vs" data-s="vs" hidden><div id="vsbox"></div><div id="vsm">VS</div></section>
 <section class="screen sheet" id="party" data-s="party" hidden><div class="box"><button class="xx" id="pleave" aria-label="離開房間">✕</button><h2>組隊房 <small id="pnum"></small></h2>
