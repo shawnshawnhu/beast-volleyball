@@ -106,6 +106,129 @@ shark|嘖，纏到漁網了。
 alpaca|呸！網子弄亂我的造型！
 hedge|對、對不起……勾到網子了……
 capy|網子接到了啊，也好。`.trim().split('\n').map(l => l.split('|')));
+// nobody pressed for a ball that could be reached, so the animal played it alone. It has something to say to whoever holds the phone
+const COVER = Object.fromEntries(`
+tiger|喂！手在幹嘛！按啊！
+rabbit|你不按，我只好自己蹦過去！
+bear|……你睡著了？山都醒著。
+lcat|噓……你是不是忘了按？
+fox|哎呀，你在等我幫你打嗎～
+magpie|風都來了，你沒動。
+deer|指揮，你漏了一拍喔。
+pango|我、我自己打了……可以嗎？
+monkey|喂喂喂！你在剝香蕉喔！
+ele|沒關係，我自己來。下次記得。
+lion|要本王自己動手？
+panda|你也在吃東西嗎？
+redpanda|喂！你再不按，我要舉手了喔！
+wolf|……沒人叫我，我自己打。
+shiba|前輩！前輩還在嗎！汪！
+cat|我都動了，你還不動？
+siam|要我親自動手，真失禮。
+cheetah|等你按，我都跑完一圈了。
+cloud|你也隱形了嗎？
+raccoon|你沒按，這球就算我的囉～
+otter|喂～你是不是漂走了？
+squirrel|快按快按你怎麼不按！
+hamster|嗚嗚？（在你面前揮手）
+koala|你也睡著啦……？真好……
+kanga|教練席！我的手呢！出拳啊！
+boar|不按？那我自己衝！
+buffalo|哞？（回頭看你）
+serow|你踩空了。我先接著。
+sheep|是不是數羊，數到睡著了？
+horse|看我看到忘了按？可以理解。
+zebra|你按了嗎？還是我看錯了？
+giraffe|從上面看，你好像沒按喔。
+rhino|按鈕又不會咬你！按！
+hippo|你不按，球就被我吃掉囉！
+gorilla|吼！你！按！
+sloth|連……我……都……比……你……快……
+polar|手凍住了？
+penguin|恕我直言，您忘了按。
+owl|這題你交白卷，我先代答。
+eagle|我都看到了，你沒看到？
+parrot|沒按！沒按！你沒按！
+rooster|咕咕！起床！按按鈕了！
+toucan|欸～你在度假喔？
+frog|呱？呱呱？（戳戳你）
+croc|你裝木頭，裝得比我還像。
+turtle|年輕人，老夫的手都比你快。
+shark|你在發呆，我聞到了。
+alpaca|呸！叫我自己打？
+hedge|那、那個……你還在嗎……？
+capy|不按也好，我幫你推一下。`.trim().split('\n').map(l => l.split('|')));
+const CCOVER = Object.fromEntries(`
+dolphin|你來看球的喔！按啊！/隊友在幫你打工，你知道嗎！
+chimp|那球是牠自己打的，別記在你名下。/根據觀察，你剛剛在放空。
+pig|隊友真好，什麼都幫你做。/手累了齁？要不要坐著看？
+collie|沒按！別裝！我都在盯你！/按鈕不會自己下去！手！
+octo|要不要借你一隻手！我很多！/一根手指而已！很重嗎！
+crow|剛剛那球，你在場嗎？/隊友替你做完了。你倒是很輕鬆。`.trim().split('\n').map(l => { const [i, v] = l.split('|'); return [i, v.split('/')]; }));
+// the attacker is in the air and nobody swings
+const SWING = Object.fromEntries(`
+tiger|我都跳了！你叫我用臉打啊！
+rabbit|跳那麼高，結果只是去看風景！
+bear|舉了半天手，原來是在投降。
+lcat|……我在空中等你，等到落地。
+fox|這招假動作，連我都被騙了。
+magpie|飛上去，又飄下來。就這樣。
+deer|最後一個音，你沒指揮。
+pango|我、我跳了喔……然後呢……？
+monkey|我在上面擺姿勢給誰看啦！
+ele|我難得跳一次耶。
+lion|本王跳起來，你竟敢不揮手？
+panda|跳很累耶，你怎麼沒按。
+redpanda|我手都舉好了！你要負責！
+wolf|……月亮倒是看得很清楚。
+shiba|前輩！我跳好了！前輩？汪？
+cat|早知道就不跳了。
+siam|讓我白跳一次，你有點勇氣。
+cheetah|我最快，你最慢。剛好沒打到。
+cloud|手隱形了？
+raccoon|這一下的力氣，你欠我喔～
+otter|噗通！什麼都沒打到！
+squirrel|我跳了我跳了你怎麼沒按啦！
+hamster|嗚！（在空中划手）
+koala|跳起來了……好高……好想睡……
+kanga|我跳上去，拳頭呢！
+boar|我衝了！跳了！然後咧！
+buffalo|哞……（默默落地）
+serow|跳下懸崖，底下沒有路。
+sheep|我跳過柵欄了，球沒有跟來～
+horse|空中那一秒很帥，可惜沒打到。
+zebra|該打左手還右手？你都沒按！
+giraffe|站著就打得到，結果還是沒打。
+rhino|好不容易跳起來！你按啊！
+hippo|嘴巴都張好了，沒東西吃！
+gorilla|吼！手！揮！手！
+sloth|我……還……在……空……中……
+polar|手凍在半空中了。
+penguin|本紳士專程飛上去，您竟沒按。
+owl|答案都給你了，你沒填。
+eagle|鎖定了，俯衝了，你沒按。
+parrot|快扣！快扣！啊，掉了。
+rooster|咕？我起飛了，你還沒醒？
+toucan|我在空中吹海風，滿舒服的啦。
+frog|呱！白跳了！
+croc|嘴巴張著等，什麼都沒咬到。
+turtle|老夫這把年紀還跳，你倒是按啊。
+shark|獵物都到嘴邊了。
+alpaca|呸！我空中造型都擺好了！
+hedge|沒、沒按也好……就不會刺到人……
+capy|飛一下再下來，也不錯。`.trim().split('\n').map(l => l.split('|')));
+const CSWING = Object.fromEntries(`
+dolphin|牠跳起來等你，你在等什麼！/球等你等到掉下去了！
+chimp|高度、角度都對，就差一個會按的。/完美的一球，敗給一根手指。
+pig|跳那麼高，是跳給你欣賞的喔？/不按扣球，省電喔？
+collie|牠跳了！你的手呢！手呢！/牠跳的時候，你在看哪裡！
+octo|我八隻手都想衝進去幫你扣了！/揮手！是扣球！不是跟球說再見！
+crow|牠到了，球也到了。你沒到。/失誤我看多了，這種最安靜。`.trim().split('\n').map(l => { const [i, v] = l.split('|'); return [i, v.split('/')]; }));
+// told off for not swinging, and then it goes in
+const BACK = { dolphin:'對！有按就是不一樣！', chimp:'看吧，一根手指，差很多。', pig:'有按嘛，打得真好。', collie:'對！就是這樣按！好！', octo:'按了按了！我好感動！', crow:'這次你到了。很好。' };
+export const coachBack = id => BACK[id] ?? null;
+export const swingLine = id => SWING[id], coachSwing = (id, n) => CSWING[id]?.[n % 2];
+export const coverLine = id => COVER[id], coachCover = (id, n) => CCOVER[id]?.[n % 2];
 // drinks: only the ones who would say it out loud; a team with none of them leaves the order to the score keeper
 const DRINK = { rabbit:'紅蘿蔔汁！我要去冰！', bear:'蜂蜜綠茶，蜜多一點。', fox:'布丁奶茶～你請客喔？', monkey:'香蕉牛奶！兩杯都我的！', ele:'最大杯的，要水桶那種。', lion:'本王的，先拿來。', panda:'有竹子口味的嗎？', shiba:'前輩喝什麼，我就喝什麼！汪！', cat:'牛奶。溫的。', siam:'茶要熱的，杯子要瓷的。', otter:'我請客！……啊，是輸的請！', kanga:'高蛋白！巧克力口味！', polar:'冰塊就好。不用飲料。', penguin:'紅茶一杯，不加糖。', owl:'黑咖啡。白天要靠它。', parrot:'珍奶！珍奶！珍奶！', toucan:'椰子水！有沒有椰子水！', turtle:'溫開水就好，養生。', capy:'都好。溫的更好。', alpaca:'要顏色漂亮的，我要拍照。', hippo:'整箱放著就好！' };
 export const netLine = id => NET[id], drinkOf = id => DRINK[id] ?? null;
@@ -245,13 +368,14 @@ hedge|又、又破了……我賠……|嗤……（漏氣聲）不是我……
 capy|呼……水好溫……|……（入定了）
 `.trim().split('\n').map(l => { const [id, ...v] = l.split('|'); return [id, v]; }));
 export function bugLine(id, first) { const L = [first, ...(MORE[id] ?? [])], n = turn['q' + id] = (turn['q' + id] ?? -1) + 1; return L[n % L.length]; }
-// the coaches, by what has just happened: we hit it down | we blocked it | they gave it away | we gave it away | they beat us
+// the coaches, by what has just happened: we scored | we blocked it | they gave it away | we lost it ourselves (into the net, dropped) | we hit it out | they put it on our floor | our attack was blocked | eight seconds gone
+// a line starting with ^ only makes sense against a spike. The last line of a losing group is always the one that picks them up again
 const C = `
-dolphin|快！就是這個速度！/牠們還沒站好，漂亮！|手出得夠快！/跳得比牠早，好！|牠們亂了，別讓牠們喘！/趁現在，快發下一球！|沒關係，下一球更快！/忘掉它，腳先動起來！|慢了半拍，先跑再想！/球過網前，就要動了！
-chimp|角度剛剛好！/和我算的一樣。|手腕的角度，漂亮！/擋在牠最愛打的路線上！|記下來，牠那個角度打不好。/牠力氣用錯地方了。|力道夠了，角度再修一點。/手腕再多轉一點！|那個角度，下次擋得到。/我看過這招，破解法有三種。
-pig|很好，照這樣打。/穩穩的，就會得分。|擋得穩，很好。/站好就擋得到，你看。|不急，分數自己會來。/我們只要少錯一球。|沒事，先打過去就好。/深呼吸，再來一次。|人家打得好，下一球。/掉一分而已，飯還是要吃。
-collie|牠沒跟上，漂亮！/對，打牠沒看的那邊！|看吧，我就說牠會打那裡！/盯得好，一步都沒漏！|牠急了，繼續盯。/牠腳步亂了，我看到了。|別急，先看對面站哪。/眼睛先到，球才會到。|牠換方向了，跟上！/看牠的肩膀，不要看球！
-octo|打得好！我八隻手都在拍！/漂亮！哪隻手打的？|擋得好！八隻手給你拍！/就是這樣，手伸過去！|賺到！八隻手一起擊掌！/牠們手忙腳亂，我懂！|手放鬆，不用像我這麼忙！/沒事！你只有兩隻手嘛！|手再高一點！/下一球，全部把手舉起來！
-crow|位置對，就打得到。/空的地方，你看到了。|牠往哪打，我早看到了。/等得住，才擋得住。|急的人，會先犯錯。/看，不用出手也有分。|看清楚再打。/先看，再動，最後才用力。|往後半步，等它。/落點記住了，下次就有。`;
-const CL = Object.fromEntries(C.trim().split('\n').map(l => { const [id, ...v] = l.split('|'); return [id, v]; }));
-export const coachSay = (id, won, why) => { const k = won ? why === 'block' ? 1 : ['spike', 'ace', 'tip', 'blockout'].includes(why) ? 0 : 2 : ['spike', 'ace', 'tip', 'block', 'blockout'].includes(why) ? 4 : 3, L = CL[id]?.[k]?.split('/'); if (!L) return null; const n = turn[id + k] = (turn[id + k] ?? -1) + 1; return L[n % L.length]; };
+dolphin|快！就是這個速度！/漂亮！誰追得上你！/這才叫打球！別停！|跳得比牠早，好！/手出得夠快！再一次！|牠們亂了，趁現在！/送上門的，收下！快發球！|送分的時候倒是很快嘛！/急著下班啊？球還沒打完！/忘掉它！下一球打回來！|打出去幹嘛？撿球很好玩嗎！/急什麼！場地那麼大！/有衝勁！收一點點就進了！|腳黏在地板上啊！動！/慢！慢！慢！我說幾次了！/腳先動！下一球接得到！|手都在那邊了，你還往那邊打！/被蓋了就快點補位！別發呆！/再快一點，牠們就跳不到了！|八秒！我都急死了！
+chimp|漂亮，角度和我算的一樣。/這球，要收進教材。/完美。沒有要改的。|擋在牠最愛打的路線上，讀得好。/手腕的角度，滿分。|記下來，牠那個角度打不好。/對手的失誤，也要自己撐得住才有。|角度我算過了，就是沒算到你。/力氣有了，腦袋請跟上。/算錯可以改。下一球重算。|那個方向，連觀眾都沒坐人。/力氣很大，方向是另一回事。/力道夠了，手腕多轉一點就進。|這招我賽前講過。有人在聽嗎？/^全場都知道牠要打那裡，除了你們。/這球難接。下次早半步就有。|對著牆打，牆當然贏。/牠手舉在那裡，你打那裡。嗯。/換個角度，牠就擋不到了。|八秒。我算得很清楚。
+pig|很好很好，晚餐幫你加菜。/穩穩的，就是這樣，厲害。/這一下，練習沒有白費。|擋得真穩，我看了都安心。/站得好，球就自己來了。做得好。|撐得住，分數就會來。/不急，你們做得很好。|今天做公益喔？真有愛心。/慢慢來，反正對面很開心。/沒事，敢打就對了，下一球。|打那麼遠，是要寄給誰？/外面風景比較好喔？/沒事，少用一點力就進了。|風景不錯吧？看得那麼專心。/沒關係，你們站好看就好。/人家打得好，我們也不差。來。|人家手都擺好了，你還真的送過去。/那道牆很結實齁？/被擋很正常，輕輕放也可以喔。|我叫你不急，不是叫你不發。
+collie|好球！眼睛很利！/漂亮！就是要這樣打！/就是這樣！我沒看錯你！|盯得好！一步都沒漏！/牠打哪你就在哪！太棒了！|牠急了！你們盯得好，繼續！/有壓力的是牠們！繼續盯！|眼睛長在哪裡！看著球！/專心！我看到你發呆了！/抬頭！我還看著你，再來一球！|你在瞄準誰？界外又沒有人！/線畫在那裡，看不到嗎！/膽子有了！再看準一點就好！|那邊誰在顧？有人要承認嗎！/^看牠的肩膀！講到我都累了！/抬頭！下一球盯緊就有！|牠手在哪裡，你沒先看一眼？/打之前看攔網！看攔網！/被擋就再打！我盯著，不怕！|我盯了你八秒！你在幹嘛！
+octo|漂亮！我八隻手都拍紅了！/太神了！八隻手都給你比讚！/這球給你八個擊掌！|擋得好！手舉得超漂亮！/哇！這道牆我教的！不，你自己學的！|賺到！八隻手一起擊掌！/撐住就有分！你們很棒！|兩隻手都管不好，我八隻怎麼辦！/你手是租來的喔！趕著還嗎！/沒事沒事！八隻手給你靠！|哇！打去哪！我八隻手都撈不到！/太遠了啦！那邊沒有人要接！/沒事！手勁收一點就完美！|手呢！大家的手呢！/^上課不舉手，打球也不舉手！/不要緊！下一球，手先準備好！|那麼多隻手，你偏偏打給它！/攔網我最懂，你被騙了啦！/沒關係！往手旁邊打，我教你！|八秒！我一隻手數一秒，都數完了！
+crow|好球。我站這麼遠都看得出來。/打得聰明。很好。/……不錯。我難得說這個字。|等得住，才擋得住。你做到了。/牠往哪打，你也看到了。好眼力。|守得住的隊伍，分數會自己來。/急的是牠們。你們很穩。|我站這麼遠，都知道會失誤。/……我剛剛把頭轉開了。/掉一分而已，天還沒黑。|……那顆，快飛到我這裡了。/場內那麼大，你選了場外。/高度對了。再收半步的力氣。|落點我看到了。你們沒有。/那麼大一塊空地，留給誰的？/那球換誰都難。抬頭，下一球。|牆在那裡。我看得到，你也該看到。/……打給牆的球，很準。/牆的旁邊，都是空的。|八秒很短。你用來發呆，就很長。`;
+const CL = Object.fromEntries(C.trim().split('\n').map(l => { const [id, ...v] = l.split('|'); return [id, v]; })), FLOOR = ['spike', 'ace', 'tip', 'blockout'];
+export const coachSay = (id, won, why) => { const k = won ? why === 'block' ? 1 : FLOOR.includes(why) ? 0 : 2 : why === 'slow' ? 7 : why === 'block' ? 6 : why === 'outs' ? 4 : FLOOR.includes(why) ? 5 : 3, L = CL[id]?.[k]?.split('/').filter(x => x[0] !== '^' || why === 'spike').map(x => x.replace('^', '')); if (!L) return null; const n = turn[id + k] = (turn[id + k] ?? -1) + 1; return L[n % L.length]; };
