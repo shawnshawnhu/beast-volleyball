@@ -129,6 +129,8 @@ const PAINT = { // each paints one 512x512 panel (front or back)
   team(x, [a, b, c]) { x.fillStyle = b; for (const s of [0, 1]) { x.save(); if (s) { x.translate(512, 0); x.scale(-1, 1); } x.beginPath(); x.moveTo(0, 120); x.quadraticCurveTo(120, 210, 118, 512); x.lineTo(0, 512); x.fill(); x.strokeStyle = c; x.lineWidth = 9; x.beginPath(); x.moveTo(0, 128); x.quadraticCurveTo(128, 214, 126, 512); x.stroke(); x.restore(); } },
 };
 const cache = new Map();
+// a small picture of a print, for the buttons that choose it
+export function swatch(c, o) { const x = c.getContext('2d'); x.save(); x.scale(c.width / 512, c.height / 512); x.fillStyle = o.pal[0]; x.fillRect(0, 0, 512, 512); (PAINT[o.print] ?? PAINT.team)(x, o.pal, rng(11), 0); x.restore(); }
 export function outfitTexture(o, num, name) {
   const key = JSON.stringify([o, num, name]); if (cache.has(key)) return cache.get(key);
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d');

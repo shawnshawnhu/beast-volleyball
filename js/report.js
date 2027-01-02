@@ -1,16 +1,18 @@
 // The match report: who really did what, who was the best player, and a front page to keep or send to a friend.
 import * as THREE from 'three';
-const blank = () => ({ k:0, n:0, a:0, b:0, d:0, s:0, u:0, dv:0, e:0, sp:0 }); // kills, attacks, aces, blocks, digs, assists, points with a special, dives, mistakes, specials used
+const blank = () => ({ k:0, n:0, a:0, b:0, d:0, s:0, u:0, dv:0, e:0, sp:0, sv:0, bt:0, rn:0, rp:0, tn:0, tp:0 }); // kills, attacks, aces, blocks, digs, assists, points with a special, dives, mistakes, specials used; and for the tables of a tournament: serves, blocks touched, serves received / on target, sets / on target
+export const GOOD = { r:.4, s:.9 };
 export class Tally {
   constructor(n) { this.P = [0, 1].map(() => Array.from({ length:n }, blank)); this.pts = []; this.long = 0; this.atk = null; this.set = null; this.combo = []; }
   of(p) { return this.P[p.team]?.[p.i]; }
   see(m, e, d) {
-    if (e === 'serve') { const S = d.player && this.of(d.player); this.set = null; this.atk = S ? { S, t:d.player.team, i:d.player.i, serve:1, pow:0 } : null; }
+    if (e === 'serve') { const S = d.player && this.of(d.player); if (S) S.sv++; this.set = null; this.atk = S ? { S, t:d.player.team, i:d.player.i, serve:1, pow:0 } : null; }
     else if (e === 'hit' && d.player) { const t = d.player.team, S = this.of(d.player), A = this.atk; if (!S) return;
       if (d.act === 'spike' || d.act === 'tip' || d.act === 'reflect' || d.act === 'free') { if (d.act !== 'free') S.n++; this.atk = { S, t, i:d.player.i, free:d.act === 'free', ult:!!d.b?.ult, pow:d.b?.pow ?? 0, help:this.set?.t === t && this.set.S !== S ? this.set.S : null }; this.set = null; }
-      else if (d.act === 'block' || d.act === 'wall') { this.atk = { S, t, i:d.player.i, blk:1 }; this.set = null; }
-      else if (d.act === 'receive') { if (A && A.t !== t && !A.serve && !A.blk && A.pow > .55 && (d.q ?? 0) > .3) S.d++; if (A && A.t !== t) this.atk = null; this.set = null; } // the ball is up again, so that attack did not score
-      else if (d.act === 'set') { this.set = { t, S }; } }
+      else if (d.act === 'block' || d.act === 'wall') { S.bt++; this.atk = { S, t, i:d.player.i, blk:1 }; this.set = null; }
+      else if (d.act === 'touch' || d.act === 'out') S.bt++; else if (d.act === 'shank') { if (A?.serve && A.t !== t) S.rn++; }
+      else if (d.act === 'receive') { if (A?.serve && A.t !== t) { S.rn++; if ((d.q ?? 0) >= GOOD.r) S.rp++; } if (A && A.t !== t && !A.serve && !A.blk && A.pow > .55 && (d.q ?? 0) > .3) S.d++; if (A && A.t !== t) this.atk = null; this.set = null; } // the ball is up again, so that attack did not score
+      else if (d.act === 'set') { S.tn++; if ((d.q ?? 0) >= GOOD.s) S.tp++; this.set = { t, S }; } }
     else if (e === 'skill' && d.player) { const S = this.of(d.player); if (S && !m.practice) { S.sp++; if (d.combo) this.combo.push(d.combo.name); } }
     else if (e === 'dive' && d.player) { const S = this.of(d.player); if (S) S.dv++; }
     else if (e === 'point') { const t = d.team, b = m.ball, A = this.atk; let who = null, how = 'err'; this.long = Math.max(this.long, m.rally);
