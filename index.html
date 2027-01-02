@@ -703,6 +703,8 @@ body[data-tab=wear] #acts{display:flex!important;flex-wrap:nowrap}body[data-tab=
 @media (orientation:portrait){#cupx{align-self:flex-start}#cupx span{display:inline!important}#gala h2{font-size:min(calc(var(--vw)*13.2),70px)}#gala .gw b{font-size:min(calc(var(--vw)*8.5),44px)}}
 @media (max-width:760px) and (orientation:landscape){#cuptb{grid-template-columns:1.12fr 1.12fr .86fr!important}#cuptb td.qn b{font-size:12.5px}#cuptb .qf{margin-inline-end:10px!important}}
 @media (orientation:portrait){#gala:not(.all)::before{content:"";position:absolute;inset:auto 0 0;height:50%;background:linear-gradient(transparent,rgba(7,9,16,.9) 45%)}}
+@media (orientation:landscape){#gala:not(.all)::before{content:"";position:absolute;inset:0 42% 0 0;background:linear-gradient(90deg,rgba(7,9,16,.82),rgba(7,9,16,.55) 55%,transparent)}}#gala .gc{z-index:1}#gala.all .gc{text-shadow:0 2px 8px rgba(30,10,0,.8)}
+#gala.all .gc{left:50%!important;right:auto!important;bottom:auto!important;width:max-content!important;translate:-50% 0!important;padding:4px 54px 7px;background:var(--red);clip-path:polygon(0 0,100% 0,calc(100% - 24px) 50%,100% 100%,0 100%,24px 50%);text-shadow:none}#gala.all h2{background:none;color:#fff;filter:none;-webkit-background-clip:initial;background-clip:initial;font-size:clamp(26px,calc(var(--vh)*8),58px)}#gala.all .gc p{display:none}
 </style>
 <section class="screen" id="vs" data-s="vs" hidden><div id="vsbox"></div><div id="vsm">VS</div></section>
 <section class="screen sheet" id="party" data-s="party" hidden><div class="box"><button class="xx" id="pleave" aria-label="離開房間">✕</button><h2>組隊房 <small id="pnum"></small></h2>
